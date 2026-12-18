@@ -232,6 +232,24 @@ function patchRecordedParentLayout(html,links){
  return html.replace('<script>\nvar UNITS','<script type="application/json" id="recorded-parent-layout">'+JSON.stringify(links).replace(/</g,'\\u003c')+'</'+'script><script>\nvar UNITS');
 }
 
+function readFamilyCardMedia(password){
+ return fetch('card-media.enc?v=f056d68629247fa8').then(function(r){if(!r.ok)throw Error('media unavailable');return r.arrayBuffer()})
+ .then(function(raw){
+  var bytes=new Uint8Array(raw);
+  if(String.fromCharCode.apply(null,bytes.slice(0,4))!=='DZG1')throw Error('media format');
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
+   .then(function(base){return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.slice(4,20),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])})
+   .then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(20,32)},key,bytes.slice(32))});
+ }).then(function(plain){return JSON.parse(new TextDecoder().decode(plain))}).catch(function(){return []});
+}
+function patchPrivateCardMedia(html,entries){
+ if(!Array.isArray(entries)||!entries.length)return html;
+ var marker='<script>\nvar UNITS', target=' var norms=function(s){';
+ if(html.split(marker).length!==2||html.split(target).length!==2)return html;
+ var combine=" try{\n   var addMedia=JSON.parse(document.getElementById('person-card-media').textContent);\n   if(!archive.people)archive.people={};\n   addMedia.forEach(function(record){\n    if(!/^@I\\d{19}@$/.test(record.id)||!Array.isArray(record.photos))return;\n    if(!Object.prototype.hasOwnProperty.call(archive.people,record.id))archive.people[record.id]={notes:[],photos:[]};\n    var card=archive.people[record.id];\n    if(!Array.isArray(card.photos))card.photos=[];\n    record.photos.forEach(function(f){\n     if(f&&typeof f.src==='string'&&!card.photos.some(function(old){return old.src===f.src}))card.photos.push(f);\n    });\n   });\n }catch(e){}\n";
+ return html.replace(target,combine+target).replace(marker,'<script type="application/json" id="person-card-media">'+JSON.stringify(entries).replace(/</g,'\\u003c')+'</'+'script>'+marker);
+}
+
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -246,7 +264,7 @@ function unlock(p,quiet){
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
   var html=patchPosterNavigation(patchPoster(new TextDecoder('utf-8').decode(plain)));
   html=patchFamilyCards(html)||html;
-  return readRecordedParentLayout(p).then(function(links){html=patchRecordedParentLayout(html,links);document.open();document.write(html);document.close()})})
+  return Promise.all([readRecordedParentLayout(p),readFamilyCardMedia(p)]).then(function(assets){html=patchPrivateCardMedia(patchRecordedParentLayout(html,assets[0]),assets[1]);document.open();document.write(html);document.close()})})
  .catch(function(e){go.disabled=false;bar.style.display='none';
   try{localStorage.removeItem(KEY)}catch(e2){}
   if(e&&e.message==='net'){say('Neizdevās ielādēt. Pamēģini pārlādēt lapu.',true)}
