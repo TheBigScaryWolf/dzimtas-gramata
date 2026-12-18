@@ -112,6 +112,91 @@ function patchPoster(html){
  return output.slice(0,pos)+exportCode+output.slice(pos);
 }
 
+/* Navigation is applied only to the compatible, already patched poster. */
+function patchPosterNavigation(html){
+ var changes=[
+  ["var G=UNITS.g, MAXG=UNITS.maxg, HOME=UNITS.home, HOMESLOT=UNITS.homeSlot;","function displayRows(groups){\n var rows=new Map(),edges=new Map(),degree=new Map();\n groups.forEach(function(g){rows.set(g.i,g.gen);edges.set(g.i,new Set());degree.set(g.i,0)});\n groups.forEach(function(g){g.u.forEach(function(u){u.k.forEach(function(k){\n  if(!rows.has(k.g)||edges.get(g.i).has(k.g))return;\n  edges.get(g.i).add(k.g);degree.set(k.g,degree.get(k.g)+1);\n })})});\n var queue=groups.filter(function(g){return degree.get(g.i)===0}).map(function(g){return g.i});\n for(var i=0;i<queue.length;i++){\n  var parent=queue[i];\n  edges.get(parent).forEach(function(child){\n   rows.set(child,Math.max(rows.get(child),rows.get(parent)+1));\n   var count=degree.get(child)-1;degree.set(child,count);if(count===0)queue.push(child);\n  });\n }\n // A cyclic data revision is a research problem. Preserve its original layout.\n if(queue.length!==groups.length)return groups;\n return groups.map(function(g){return Object.assign({},g,{gen:rows.get(g.i)})});\n}\nvar G=displayRows(UNITS.g), MAXG=G.reduce(function(n,g){return Math.max(n,g.gen)},0), HOME=UNITS.home, HOMESLOT=UNITS.homeSlot;"],
+  ['<button id="pexport"', '<select id="pgen" aria-label="Pāriet uz paaudzi"><option value="">Paaudze</option></select><button id="pexport"'],
+  ['<input id="q" type="search"', '<input id="q" aria-label="Meklēt radinieku" type="search"'],
+  ['<div id="hits"></div>', '<div id="hits" role="status" aria-live="polite"></div>'],
+  ['</head>', '<style>#pgen{height:38px;max-width:100%;border:1px solid #b9a888;border-radius:19px;background:#fbf7ef;color:#4d3f27;padding:0 10px;font:inherit;font-size:12px}.card.cur .cbg{fill:#fbdcc2;stroke:#9c3a0a;stroke-width:2.6}@media(max-width:600px){#pgen{height:44px}}</style></head>'],
+  ["curHit>=0&&hits[curHit]===g.i,exporting));", "isActive(g.c),exporting));"],
+  ["u.sp.id===UNITS.homeId,false,exporting));", "u.sp.id===UNITS.homeId,isActive(u.sp),exporting));"],
+  ["function centreOn(i,sc){var g=pgeo();if(sc)ps=pcl(sc);", "function centreOn(i,sc,slot){var g=pgeo();if(sc)ps=pcl(sc);"],
+  ["(PADL+X[i]+GW(byId[i])/2)*ps", "(slot==null?PADL+X[i]+GW(byId[i])/2:cx(i,slot)+CW/2)*ps"],
+  [" col[HOME]=false;render();centreOn(HOME,pw.clientWidth<860?0.68:0.92)}", "  col[HOME]=false;render();centreOn(HOME,pw.clientWidth<860?0.68:0.92,HOMESLOT)}"],
+  [" mv.style.left=Math.max(0,vx)+'px'; mv.style.top=Math.max(0,vy)+'px';\n mv.style.width=Math.min(PW*mscale,vw)+'px'; mv.style.height=Math.min(PH*mscale,vh)+'px';",
+   "  var lx=Math.max(0,Math.min(PW*mscale,vx)),ly=Math.max(0,Math.min(PH*mscale,vy));\n mv.style.left=lx+'px';mv.style.top=ly+'px';\n mv.style.width=Math.max(0,Math.min(PW*mscale,vx+vw)-lx)+'px';mv.style.height=Math.max(0,Math.min(PH*mscale,vy+vh)-ly)+'px';"]
+ ];
+ var output=html;
+ for(var i=0;i<changes.length;i++){
+  var find=changes[i][0],pos=output.indexOf(find);
+  if(pos<0||output.indexOf(find,pos+find.length)!==-1)return html;
+  output=output.slice(0,pos)+changes[i][1]+output.slice(pos+find.length);
+ }
+ var start="/* search */", end="window.POSTER={", a=output.indexOf(start),b=output.indexOf(end);
+ if(a<0||b<=a||output.indexOf(start,a+start.length)!==-1||output.indexOf(end,b+end.length)!==-1)return html;
+ var code=[
+ "/* Find individual cards, not the family group that contains them. */",
+ "var qel=document.getElementById('q'),hitsEl=document.getElementById('hits'),nav=document.getElementById('snav'),beforeSearch=null;",
+ "function isActive(p){return curHit>=0&&hits[curHit]&&hits[curHit].person.id===p.id}",
+ "function resetSearch(restore){",
+ "  qel.value='';hiQ='';curHit=-1;hits=[];hitsEl.textContent='';nav.classList.remove('on');",
+ "  if(beforeSearch){",
+ "   col=beforeSearch.col;",
+ "   if(restore){ps=beforeSearch.ps;px=beforeSearch.px;py=beforeSearch.py}",
+ "   beforeSearch=null;",
+ "  }",
+ "  if(restore){render();apply()}",
+ "}",
+ "function showHit(){",
+ " if(!hits.length)return;",
+ " var hit=hits[curHit];col=Object.assign({},beforeSearch.col);",
+ " var parent=prim[hit.group];while(parent>=0){col[parent]=false;parent=prim[parent]}",
+ " render();centreOn(hit.group,Math.max(ps,0.95),hit.slot);",
+ " hitsEl.textContent=(curHit+1)+' / '+hits.length;",
+ "}",
+ "function doSearch(){",
+ " var query=fold(qel.value.trim());",
+ " if(query.length<2){if(beforeSearch){var value=qel.value;resetSearch(true);qel.value=value}return}",
+ " if(!beforeSearch)beforeSearch={col:Object.assign({},col),ps:ps,px:px,py:py};",
+ " hiQ=query;curHit=-1;hits=[];",
+ " G.forEach(function(g){",
+ "  var slot=0;",
+ "  function add(p){if(fold(p.n).indexOf(query)>-1)hits.push({person:p,group:g.i,slot:slot,gen:g.gen})}",
+ "  add(g.c);g.u.forEach(function(u){if(u.sp){slot++;add(u.sp)}});",
+ " });",
+ " hits.sort(function(a,b){return Number(fold(b.person.n)===query)-Number(fold(a.person.n)===query)||a.gen-b.gen||a.group-b.group||a.slot-b.slot});",
+ " if(!hits.length){col=Object.assign({},beforeSearch.col);ps=beforeSearch.ps;px=beforeSearch.px;py=beforeSearch.py;render();apply();hitsEl.textContent='Nav atrasts';nav.classList.remove('on');return}",
+ " nav.classList.toggle('on',hits.length>1);curHit=0;showHit();",
+ "}",
+ "function stepResult(n){if(hits.length){curHit=(curHit+n+hits.length)%hits.length;showHit()}}",
+ "qel.addEventListener('input',doSearch);",
+ "qel.addEventListener('search',function(){if(!qel.value&&beforeSearch)resetSearch(true)});",
+ "qel.addEventListener('keydown',function(e){",
+ " if(e.key==='Escape'){e.preventDefault();resetSearch(true)}",
+ " if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();stepResult(e.shiftKey||e.key==='ArrowUp'?-1:1)}",
+ "});",
+ "document.getElementById('snext').onclick=function(){stepResult(1)};",
+ "document.getElementById('sprev').onclick=function(){stepResult(-1)};",
+ "var gen=document.getElementById('pgen');",
+ "ROWS.forEach(function(row,i){if(row.length){var option=document.createElement('option');option.value=i;option.textContent=(i+1)+'. paaudze';gen.appendChild(option)}});",
+ "gen.onchange=function(){",
+ " if(this.value==='')return;",
+ " var row=ROWS[+this.value];this.value='';if(!row||!row.length)return;",
+ " var at=(pw.clientWidth/2-px)/ps;",
+ " resetSearch(false);col={};render();",
+ " var nearest=row.reduce(function(a,b){",
+ "  function distance(i){return Math.abs(PADL+X[i]+GW(byId[i])/2-at)}",
+ "  return distance(a)<=distance(b)?a:b;",
+ " });",
+ " centreOn(nearest,Math.max(ps,0.75));",
+ "};",
+ ""
+ ].join('\n');
+ return output.slice(0,a)+code+output.slice(b);
+}
+
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -124,7 +209,7 @@ function unlock(p,quiet){
   .then(function(b){return crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])})
   .then(function(k){prog(.94);return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,body)})})
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
-  var html=patchPoster(new TextDecoder('utf-8').decode(plain));
+  var html=patchPosterNavigation(patchPoster(new TextDecoder('utf-8').decode(plain)));
   setTimeout(function(){document.open();document.write(html);document.close()},60)})
  .catch(function(e){go.disabled=false;bar.style.display='none';
   try{localStorage.removeItem(KEY)}catch(e2){}
