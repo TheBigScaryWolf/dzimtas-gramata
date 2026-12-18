@@ -44,6 +44,34 @@ const { chromium } = require('playwright');
       const valid=await page.evaluate(svgText=>{ const svgDocument=new DOMParser().parseFromString(svgText,'image/svg+xml'); return {errors:svgDocument.querySelectorAll('parsererror').length, rowLabels:svgDocument.querySelectorAll('text.gen').length}; },data);
       assert.deepEqual(valid,{errors:0,rowLabels:generations});
       assert.equal(await count(),original); assert.equal(await svg.evaluate(el=>el.style.transform),transform);
+      // Search must select the matching spouse card rather than its family group's first card.
+      const target = await page.evaluate(() => {
+        const people = UNITS.g.flatMap(g => [g.c, ...g.u.filter(u=>u.sp).map(u=>u.sp)]);
+        const norm = n=>n.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+        for (const g of UNITS.g) for (const {sp} of g.u) {
+          if (sp?.n && g.gen>=2 && people.filter(p=>norm(p.n).includes(norm(sp.n))).length===1) {
+            return {id:sp.id, query:norm(sp.n),generation:g.gen, group:g.i};
+          }
+        }
+        throw new Error('Need a unique spouse in a later generation');
+      });
+      const search = page.locator('#q');
+      const starting = await svg.evaluate(el=>el.style.transform);
+      await search.fill(target.query);
+      const active = await svg.locator('.card.cur').evaluateAll(cards=>cards.map(x=>x.dataset.id));
+      assert.ok(active.length===1 && active[0]===target.id, 'search activates the exact spouse card');
+      const activeBox = await svg.locator('.card.cur').boundingBox();
+      assert.ok(Math.abs((activeBox.x+activeBox.width/2)-viewport.width/2)<3, 'search centers the exact card');
+      await search.press('Escape');
+      assert.equal(await search.inputValue(),'');
+      assert.equal(await count(),original);
+      assert.equal(await svg.evaluate(el=>el.style.transform),starting);
+      const generation = page.locator('#pgen');
+      await generation.selectOption(String(target.generation));
+      assert.equal(await count(),expected);
+      const genY = await svg.evaluate((el,id)=>Array.from(el.querySelectorAll('.card')).find(c=>c.dataset.id===id).querySelector('rect').getBoundingClientRect().top,target.id);
+      assert.ok(genY>50 && genY<viewport.height-70, 'generation jump brings target row into view');
+
       await page.locator('#pall').click();
       assert.equal(await count(),expected);
       const fit = await svg.evaluate(el=>{
@@ -63,12 +91,19 @@ const { chromium } = require('playwright');
         return count;
       });
       assert.equal(collisions,0); assert.deepEqual(errors,[]);
+      const reversed = await svg.evaluate(el=>{
+        const row = new Map(Array.from(el.querySelectorAll('.card'), card=>[card.dataset.id,+card.querySelector('.cbg').getAttribute('y')]));
+        return UNITS.g.flatMap(g=>g.u.flatMap(u=>u.k.map(k=>[g.c.id,k.id])))
+          .filter(([parent,child])=>!(row.get(child)>row.get(parent))).length;
+      });
+      assert.equal(reversed,0,'children render below their recorded parent group');
+
       const noClipping=await page.locator('#ptools').evaluate(el=>el.scrollWidth<=el.clientWidth+1);
       assert.ok(noClipping);
       await page.locator('#tb1').click(); await page.locator('#v1').waitFor({state:'visible'});
       await page.locator('#tb2').click(); await page.locator('#v2').waitFor({state:'visible'});
       assert.equal(await count(),expected); assert.deepEqual(errors,[]);
-      console.log(viewport.width+' px: '+expected+' complete cards across '+generations+' generations, no overlaps, fitted view, SVG export and preserved state');
+      console.log(viewport.width+' px: '+expected+' complete cards across '+generations+' generations, no overlaps, parent-to-child rows, fitted view, exact-card search, generation jump and SVG export');
       await page.close();
     }
   } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }
