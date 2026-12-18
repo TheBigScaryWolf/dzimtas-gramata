@@ -100,9 +100,34 @@ const { chromium } = require('playwright');
 
       const noClipping=await page.locator('#ptools').evaluate(el=>el.scrollWidth<=el.clientWidth+1);
       assert.ok(noClipping);
+      assert.equal(await svg.locator('.card[role="button"][tabindex="0"]').count(),expected);
+      await page.locator('#phome').click();
+      const home = svg.locator('.card.home').first();
+      const expectedName = await home.locator('.cn').textContent();
+      const card = page.locator('#person-card');
+      await home.locator('.cbg').click();
+      assert.equal(await card.isVisible(),true);
+      assert.equal(await card.locator('h2').textContent(),expectedName);
+      assert.ok(await card.locator('#person-notes').textContent());
+      await page.keyboard.press('Escape');
+      assert.equal(await card.isVisible(),false);
+      await home.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await card.isVisible(),true);
+      await card.locator('button').first().click();
+      assert.equal(await card.isVisible(),false);
       await page.locator('#tb1').click(); await page.locator('#v1').waitFor({state:'visible'});
+      const drawn=page.locator('#koks #l > text[role="button"]');
+      assert.equal(await drawn.count(),await page.locator('#koks #l > text').count());
+      const drawnName=await drawn.first().evaluate(e=>e.firstChild.nodeValue.trim());
+      await drawn.first().focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await card.isVisible(),true);
+      assert.equal(await card.locator('h2').textContent(),drawnName);
+      await page.keyboard.press('Escape');
+
       await page.locator('#tb2').click(); await page.locator('#v2').waitFor({state:'visible'});
-      assert.equal(await count(),expected); assert.deepEqual(errors,[]);
+      await page.locator('#pall').click(); assert.equal(await count(),expected); assert.deepEqual(errors,[]);
       console.log(viewport.width+' px: '+expected+' complete cards across '+generations+' generations, no overlaps, parent-to-child rows, fitted view, exact-card search, generation jump and SVG export');
       await page.close();
     }
