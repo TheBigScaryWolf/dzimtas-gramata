@@ -207,6 +207,31 @@ function patchFamilyCards(html){
  return html;
 }
 
+// Single-parent display corrections are encrypted with the existing book password.
+function readRecordedParentLayout(password){
+ var encoded="xRoDott5aZJ1wWSosLuN5v+mACISf0ikH0FOaJ/bnyDE9U7XbwTUOSh0e93dQBImXBAYRu/qmfvwQYd1ks7UXqN/n8QSd0s1ShLtNjlZd3vHJ71hUaXb0ZZspgrEqjdq2GyfezDJ8PAG";
+ var bytes=Uint8Array.from(atob(encoded),function(ch){return ch.charCodeAt(0)});
+ return crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
+ .then(function(base){return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])})
+ .then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))})
+ .then(function(raw){return JSON.parse(new TextDecoder().decode(raw))})
+ .catch(function(){return []});
+}
+function patchRecordedParentLayout(html,links){
+ if(!Array.isArray(links)||!links.length)return html;
+ var original=html;
+ var replacements=[["var G=displayRows(UNITS.g), MAXG=","attachRecordedParentLinks();\nvar G=displayRows(UNITS.g), MAXG="],[" var queue=groups.filter("," groups.forEach(function(g){(g.singleParentLinks||[]).forEach(function(k){\n  if(!rows.has(k.g)||edges.get(g.i).has(k.g))return;\n  edges.get(g.i).add(k.g);degree.set(k.g,degree.get(k.g)+1);\n })});\n var queue=groups.filter("],["  // spouse's own parents (secondary link)","  (g.singleParentLinks||[]).forEach(function(k){\n   if(col[g.i]||!vis(k.g))return;\n   var from=cx(g.i,k.parentSlot)+CW/2,target=cx(k.g,k.s)+CW/2,endY=rowY[byId[k.g].gen];\n   var mid=Math.min(endY-10,y+CH+(endY-y-CH)*0.43);\n   lines.push('<path class=\"drop single-parent\" d=\"M'+from+','+(y+CH)+' V'+mid+' H'+target+' V'+endY+'\"/>');\n  });\n  // spouse's own parents (secondary link)"],[" const el=function(tag,text)"," UNITS.g.forEach(function(g){(g.singleParentLinks||[]).forEach(function(k){\n  insert(parents,k.id,k.parentId);insert(children,k.parentId,k.id);\n })});\n const el=function(tag,text)"]];
+ for(var i=0;i<replacements.length;i++){
+  var find=replacements[i][0],pos=html.indexOf(find);
+  if(pos<0||html.indexOf(find,pos+find.length)!==-1)return original;
+  html=html.slice(0,pos)+replacements[i][1]+html.slice(pos+find.length);
+ }
+ var marker="function displayRows(groups){";
+ if(html.split(marker).length!==2||html.split('<script>\nvar UNITS').length!==2)return original;
+ html=html.replace(marker,"function attachRecordedParentLinks(){\n var data=document.getElementById('recorded-parent-layout');\n var links=data?JSON.parse(data.textContent):[];\n var places=new Map();\n UNITS.g.forEach(function(g){\n  places.set(g.c.id,{g:g,s:0});var s=0;\n  g.u.forEach(function(u){if(u.sp)places.set(u.sp.id,{g:g,s:++s})});\n });\n links.forEach(function(link){\n  var parent=places.get(link.parent),child=places.get(link.child);\n  if(!parent||!child||parent.g.i===child.g.i||child.s!==0||child.g.c.pg!==parent.g.i)return;\n  var already=UNITS.g.some(function(g){return g.u.some(function(u){return u.k.some(function(k){return k.id===link.child})})});\n  if(already)return;\n  var list=parent.g.singleParentLinks||(parent.g.singleParentLinks=[]);\n  if(!list.some(function(k){return k.id===link.child}))list.push({g:child.g.i,s:child.s,id:link.child,parentId:link.parent,parentSlot:parent.s});\n });\n}\n"+marker);
+ return html.replace('<script>\nvar UNITS','<script type="application/json" id="recorded-parent-layout">'+JSON.stringify(links).replace(/</g,'\\u003c')+'</'+'script><script>\nvar UNITS');
+}
+
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -221,7 +246,7 @@ function unlock(p,quiet){
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
   var html=patchPosterNavigation(patchPoster(new TextDecoder('utf-8').decode(plain)));
   html=patchFamilyCards(html)||html;
-  setTimeout(function(){document.open();document.write(html);document.close()},60)})
+  return readRecordedParentLayout(p).then(function(links){html=patchRecordedParentLayout(html,links);document.open();document.write(html);document.close()})})
  .catch(function(e){go.disabled=false;bar.style.display='none';
   try{localStorage.removeItem(KEY)}catch(e2){}
   if(e&&e.message==='net'){say('Neizdevās ielādēt. Pamēģini pārlādēt lapu.',true)}
