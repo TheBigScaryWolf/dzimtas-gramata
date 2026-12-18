@@ -62,6 +62,56 @@ function get(){return new Promise(function(res,rej){var x=new XMLHttpRequest();
  x.onprogress=function(e){if(e.lengthComputable)prog(e.loaded/e.total*.75)};
  x.onload=function(){x.status<400?res(x.response):rej(new Error('net'))};
  x.onerror=function(){rej(new Error('net'))};x.send()})}
+/* The family payload stays encrypted and unchanged. Apply this renderer-only
+   patch in memory; unexpected payload revisions keep their original renderer. */
+function patchPoster(html){
+ var replacements=[
+  ["<button id=\"pall\">Atvērt visus</button>",
+   "<button id=\"pall\">Rādīt visu</button><button id=\"pexport\" title=\"SVG nav aizsargāts ar paroli. Glabā to privāti.\">Saglabāt SVG</button>"],
+  ["</head>", "<style id=\"poster-layout-fixes\">#ptools{right:74px;max-width:max-content;flex-wrap:wrap}@media(max-width:600px){#ptools{left:10px;right:68px;gap:4px}#ptools button{height:44px}}</style></head>"],
+  [" var mx=0;G.forEach(function(g){if(vis(g.i))mx=Math.max(mx,X[g.i]+GW(g))});",
+   " var mx=0,minX=0;G.forEach(function(g){if(vis(g.i)){minX=Math.min(minX,X[g.i]);mx=Math.max(mx,X[g.i]+GW(g))}});\n if(minX<0){Object.keys(X).forEach(function(i){X[i]-=minX});mx-=minX}"],
+  ["function cardSvg(c,x,y,isHome,isHit){",
+   " var nameMeasure=document.createElement('canvas').getContext('2d');\n function cardSvg(c,x,y,isHome,isHit,exporting){\n  var nameStyle='';"],
+  [" var s='<g class=\"card'+(isHome?' home':'')+(isHit?' cur':'')+(hit?' hl':'')+'\" data-id=\"'+esc(c.id)+'\">';",
+   "  if(nameMeasure){nameMeasure.font='600 '+fs+'px '+getComputedStyle(svg).fontFamily;if(nameMeasure.measureText(c.n).width>CW-16)nameStyle=' textLength=\"'+(CW-16)+'\" lengthAdjust=\"spacingAndGlyphs\"'}\n  var s='<g class=\"card'+(isHome?' home':'')+(!exporting&&isHit?' cur':'')+(!exporting&&hit?' hl':'')+'\"'+(exporting?'':' data-id=\"'+esc(c.id)+'\"')+'>';"],
+  ["font-size=\"'+fs+'\">'+nm", "font-size=\"'+fs+'\"'+nameStyle+'>'+nm"],
+  ["function render(){\n var L=layout(),cards=[],lines=[],rows=[];",
+   " function buildPoster(exporting){\n var L=layout(),cards=[],lines=[],rows=[];"],
+  ["+(rowY[r]-30)+'\"/>')}", "+(rowY[r]-30)+'\"/>');\n  if(exporting)rows.push('<text x=\"24\" y=\"'+(rowY[r]-10)+'\" class=\"gen\">'+(r+1)+'. paaudze</text>')}"],
+  ["curHit>=0&&hits[curHit]===g.i));", "curHit>=0&&hits[curHit]===g.i,exporting));"],
+  ["u.sp.id===UNITS.homeId,false));", "u.sp.id===UNITS.homeId,false,exporting));"],
+  ["  if(kids[g.i].length){", "  if(!exporting&&kids[g.i].length){"],
+  [" gutter();mmDraw();\n svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);\n svg.setAttribute('width',L.w);svg.setAttribute('height',L.h);\n svg.innerHTML='<g>'+rows.join('')+'</g><g>'+lines.join('')+'</g>'+cards.join('');",
+   " return {w:L.w,h:L.h,markup:'<g>'+rows.join('')+'</g><g>'+lines.join('')+'</g>'+cards.join('')};\n }\n function render(){\n var L=buildPoster(false);gutter();mmDraw();\n svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);\n svg.setAttribute('width',L.w);svg.setAttribute('height',L.h);svg.innerHTML=L.markup;"],
+  ["document.getElementById('pall').onclick=function(){col={};render();goHome()};",
+   " document.getElementById('pall').onclick=function(){col={};render();pfit()};\n document.getElementById('pexport').onclick=downloadPoster;"]
+ ];
+ // Some payload source lines have optional indentation, but every code marker
+ // must resolve exactly once before swapping in a changed renderer.
+ var output=html;
+ for(var i=0;i<replacements.length;i++){
+  var find=replacements[i][0], next=replacements[i][1], pos=output.indexOf(find);
+  if(pos<0||output.indexOf(find,pos+find.length)!==-1)return html;
+  output=output.slice(0,pos)+next+output.slice(pos+find.length);
+ }
+ var point="/* pan + zoom */", pos=output.indexOf(point);
+ if(pos<0||output.indexOf(point,pos+point.length)!==-1)return html;
+ var exportCode=[
+   " function downloadPoster(){",
+   "  var previous=col, L;",
+   "  try{col={};L=buildPoster(true)}finally{col=previous;layout()}",
+   "  var css='text{font-family:Georgia,serif}.cn{fill:#241d12;font-weight:600}.cy{fill:#5d5039;font-size:10.6px}.gen{fill:#5d5039;font-size:13px}.grow{stroke:#c9b795;stroke-width:1}.cbg{fill:#fdfaf3;stroke:#b09a74;stroke-width:1.2}.home .cbg{fill:#fbf0d6;stroke:#8a5a1e;stroke-width:2.2}.marr{fill:none;stroke:#8a5a1e;stroke-width:1.8}.marr.arc{stroke-width:1.5}.mdot{fill:#8a5a1e}.drop{fill:none;stroke:#8d7a57;stroke-width:1.6}.drop2{stroke:#8a5a1e}.drop2.tie{stroke-dasharray:3 3;opacity:.75}.plink2{fill:none;stroke:#7c86a8;stroke-width:1.5;stroke-dasharray:6 4}';",
+   "  var doc='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"'+L.w+'\" height=\"'+L.h+'\" viewBox=\"0 0 '+L.w+' '+L.h+'\"><title>Paaudžu plakāts</title><style>'+css+'</style><rect width=\"100%\" height=\"100%\" fill=\"#f3eadb\"/><text x=\"24\" y=\"29\" font-size=\"22\" fill=\"#352b1d\">Paaudžu plakāts</text>'+L.markup+'</svg>';",
+   "  var url=URL.createObjectURL(new Blob([doc],{type:'image/svg+xml;charset=utf-8'}));",
+   "  var link=document.createElement('a');link.href=url;link.download='dzimtas-paaudzu-plakats.svg';link.hidden=true;",
+   "  document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);",
+   " }",
+   ""
+ ].join('\n');
+ return output.slice(0,pos)+exportCode+output.slice(pos);
+}
+
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -74,7 +124,7 @@ function unlock(p,quiet){
   .then(function(b){return crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])})
   .then(function(k){prog(.94);return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,body)})})
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
-  var html=new TextDecoder('utf-8').decode(plain);
+  var html=patchPoster(new TextDecoder('utf-8').decode(plain));
   setTimeout(function(){document.open();document.write(html);document.close()},60)})
  .catch(function(e){go.disabled=false;bar.style.display='none';
   try{localStorage.removeItem(KEY)}catch(e2){}
