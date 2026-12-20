@@ -333,6 +333,50 @@ function patchPrivateDisplayNames(html,entries){
             .replace('viewFold(p.n).includes(needle)','(viewFold(p.n).includes(needle)||(p.privateSearchAlias&&viewFold(p.privateSearchAlias).includes(needle)))');
 }
 
+function patchPrivateCardYears(html,entries){
+ if(!Array.isArray(entries)||!entries.length)return html;
+ var validYear=function(n){return Number.isInteger(n)&&n>=1000&&n<=new Date().getFullYear()};
+ var seen=new Set(),duplicates=new Set(),rows=[];
+ entries.forEach(function(e){
+  if(!e||typeof e.id!=='string'||!/^@I\d+@$/.test(e.id))return;
+  if(seen.has(e.id))duplicates.add(e.id);
+  seen.add(e.id);
+  var birth=e.birth==null?null:e.birth,death=e.death==null?null:e.death;
+  if((birth!==null&&!validYear(birth))||(death!==null&&!validYear(death))||
+     (birth===null&&death===null)||(birth!==null&&death!==null&&death<birth))return;
+  var note=typeof e.note==='string'?e.note.trim().slice(0,600):(e.source==='Geni'?'Dzimšanas gada avots: Geni profils.':'');
+  rows.push({id:e.id,birth:birth,death:death,note:note});
+ });
+ rows=rows.filter(function(row){return !duplicates.has(row.id)});
+ if(!rows.length)return html;
+ var cardMarker=" function showPerson(p,fromDrawn){",
+  yearMarker="document.getElementById('person-years').textContent=p.y ? (String(p.y).startsWith('*')?'Dzimšanas gads: '+String(p.y).slice(1):p.y) : '';",
+  notesMarker="if(!notes.children.length)notes.append(el('p','Arhīva piezīme šajā kartītē vēl nav pievienota.'));",
+  sourceMarker='<script>\nvar UNITS';
+ if([cardMarker,yearMarker,notesMarker,sourceMarker].some(function(m){return html.split(m).length!==2}))return html;
+ var runtime=[
+ " var privateCardYears=new Map();",
+ " try{var yearSource=document.getElementById('private-card-year-data');if(yearSource)JSON.parse(yearSource.textContent).forEach(function(y){privateCardYears.set(y.id,y)})}catch(e){}",
+ " function supplementYear(p){",
+ "  var supplied=privateCardYears.get(p.id);if(!supplied||String(p.dt||'').trim())return null;",
+ "  var existing=String(p.y||'').trim(),birth=null,death=null, match;",
+ "  if((match=existing.match(/^\\*(\\d{4})$/)))birth=Number(match[1]);",
+ "  else if((match=existing.match(/^(\\d{4})\\s*[–-]\\s*(\\d{4})$/))){birth=Number(match[1]);death=Number(match[2])}",
+ "  else if(existing)return null;",
+ "  if((birth!==null&&supplied.birth!==null&&birth!==supplied.birth)||(death!==null&&supplied.death!==null&&death!==supplied.death))return null;",
+ "  var mergedBirth=birth===null?supplied.birth:birth,mergedDeath=death===null?supplied.death:death;",
+ "  if(mergedBirth!==null&&mergedDeath!==null&&mergedDeath<mergedBirth)return null;",
+ "  var label=mergedBirth!==null?(mergedDeath!==null?mergedBirth+'–'+mergedDeath:'Dzimšanas gads: '+mergedBirth):'Miršanas gads: '+mergedDeath;",
+ "  return {label:label,note:supplied.note};",
+ " }"
+ ].join('\n')+'\n';
+ var json=JSON.stringify(rows).replace(/</g,'\\u003c');
+ return html.replace(sourceMarker,function(){return '<script type="application/json" id="private-card-year-data">'+json+'</script>'+sourceMarker})
+            .replace(cardMarker,function(){return runtime+cardMarker})
+            .replace(yearMarker,function(){return "var supplementedYear=supplementYear(p);\n   "+yearMarker+"\n   if(supplementedYear)document.getElementById('person-years').textContent=supplementedYear.label;"})
+            .replace(notesMarker,function(){return "if(supplementedYear&&supplementedYear.note&&!entries.includes(supplementedYear.note))notes.append(el('p',supplementedYear.note));\n   "+notesMarker});
+}
+
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -347,7 +391,7 @@ function unlock(p,quiet){
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
   var html=patchPosterNavigation(patchPoster(new TextDecoder('utf-8').decode(plain)));
   html=patchFamilyCards(html)||html;
-  return Promise.all([readRecordedParentLayout(p),readFamilyCardMedia(p),readEncryptedInlineList(p,"EdkhGk9+rdZowUTmFQ6cLlQr5aH3bRywzQ8C9K+KNSi3w84PMWJJjDPhlPiCtwj2a23nOoPLhv83276pfaxDN3q9SvzGIHkRdVrcLdCE+45m8T/yT2jQ1JTCT7qBwW+1e1lXBnoY6hz9AzzuS4TaPEGhbfYKdjngafn5uigscIyRwttL4JL6sBMY")]).then(function(assets){html=patchReaderViewpoint(patchParentNavigation(patchPrivateCardMedia(patchRecordedParentLayout(html,assets[0]),assets[1])));html=patchSiteTitle(patchPrivateDisplayNames(patchFamilyConnections(html),assets[2]));document.open();document.write(html);document.close()})})
+  return Promise.all([readRecordedParentLayout(p),readFamilyCardMedia(p),readEncryptedInlineList(p,"EdkhGk9+rdZowUTmFQ6cLlQr5aH3bRywzQ8C9K+KNSi3w84PMWJJjDPhlPiCtwj2a23nOoPLhv83276pfaxDN3q9SvzGIHkRdVrcLdCE+45m8T/yT2jQ1JTCT7qBwW+1e1lXBnoY6hz9AzzuS4TaPEGhbfYKdjngafn5uigscIyRwttL4JL6sBMY"),readEncryptedInlineList(p,"EWiz/SGrUgTcws5hcwDcJQRNTH4rgMDBV8vtCTuJfvx8gjkLQlOi4wkKP9KyfHOSwI4ggpuM5J9LrftmOrXZnUESUwEePYIyCBirA0BB0FeIZq2o+jTA/ariet33N0v51viw5VyAy/BNWiYerh4hGOI8LENji4vUEAXUFYFJB4PvcBa6YL5XGG788foImOtRnEBWQZ1a/5baLnOQyoUv3TrJwYrHAB7TW1eLXqd/cqi26BBNZz36GisMxeyFgbvzIluj2Lds5IHo0CbdQshvq56QyasNkzQWmG9+vN5xqF58t/9H6ZWCyBdYnth7Ez6ntiRKEw8jhV5/d8Ga32X/3K8x+VLAgfqgi/Ge1MFQUGdoLJl1MLn+HFUfc5UAkR/WtUbDHGn+tyiePCf9kK5xBePjj2i4EExhLoZqfMDJTVIlU1ZcufdK+ikma5OAuxdRW4jgcOwhpn8j+SSoXKLiP8aPRtKwNdytUdhWWgE9ZFZUdaI2xDKMDBn5zZ749pC7nkrBkPKxxJyW7gfaroWLwFbZZRnMzKTbMDnqnS/1Kz7PF98X1z48P6wyzNQ99ZsZNHHChHsCR8wM/BOgAcAOBCDeqW7sSorrIMBfpDXBiny6/ffJqBT9s6GVC9Th8VREMmQHZcz5KWUVEyO/M5rmlbzeMZ2XaltiY9GbrIJ+C/jPmIaFf/SXbbvlv4fDigUpfXoAxweDgKCDgBrdbggBITGbfq6DQ7uqBsUFLXZbtsyp5rHgchNIrpnAGVbv5SBmC3vO34psz5SUBdqEQgaL6G4VehSBR6Sp/952RQcbS0SGNJvC8zvWI4Mkia9A0ZCFMOaBvPzlPuowvHAJKdWZkLeH09u1dxTbfC0kPm4FGvizB5XyI+xUVietUHgMDxu7UOd75dSiLnktJw6KDV4qqJDiGWel1jWaI49eqSPB0p9aXvnkiX1jSvm9VXt0dPy+o79HU91u/7ZnCaS0nIj592/6GWo/P8tVJtQlsqy3eqtJknjKfLbTDd4TjsBbPdrYPjEdbFGfXOjCu1gcrbM2xrNbDxJUTNtzdv3rCeu1SfrfSksoHA9FiwaZPdSumY6Lq4LbKUfShOkcYJbGrR57QtBFicWIG7CDskvWDsLFLaEeYVPoioQlnvVmW3+q3FBgZdyIHiZFdO11Kz/hoxqGreUc7ujFH+5lp/LpRqpBFPZtcTKz5Pp/j+jqQQeJP3g6exCv2W7ESBcKUG8l1t6gVqhQoQyxfMfW13AIVQadD+qpGkC207G+1E+qSSB04/uBM7s3IrgYVddBSG7JSl6HyW+oZE2+EYsnPKF9KSS4Y7k8QljqgEAG1fm68HeECJKgBnx2Njn/rGzxWuVRvPMRZNl8SO9u6cZ9N/80RKkLgNBfIWmWlamdp6fQQ3ld2zooS2vaRNOFO3SbYN8tfTmoglDDSaL9DOdtGndVHrHwgiaDsfvQHvUOtKxgh8TfTlgTHqA0Bo35kttmuTHvbaZ4GrQy4tzXWM56lHWf9C1eooaNJ+fZTYuVbj9XtWgpfkFkzZ5FjO9xtTAiOzu44zL7J9nedn6FqlYXXkkpqRSbVhSc6gNPV2ez/tBJ5ofOZtWvgLDv1QmIr5OyNxdCZx6Xut+PwtjRXzfAH5iuFktVB2B++yLtK3UAr1qx9pt3saP5D80yAxYTcxn+UoKW5U3xTOF/mwG5KhW2ldU+etPAo+pflT1y+OOCjZtkODElWOHVtfL3QpgQnxcA8VjPgqW76AKCOnBfujSAAN0fSLFrKnRnSDfTGu/FyMJ4oQ7P9J35gY7srxabhOsT0/bY9UCXbXNYNHMo6gDi7xEDlEMjzInA+uG+lh4slagGTNJkMKg3F96qFEyFoI+ceyEhGNkS4yrtynZ9CJrleeDe9PAc0/cIkXeygBNMtTYbtSmnuV9A8HxdP7Sd+CpqSNmvmnUTXaZJL2+L5rKsaEwWLnVwS7EHgNInhCWqh7JFY0wfPrq1G2c8pnO0ZZ288qHdX/sVmXe6FyNaXiwbM8b566VKgwHXREltu+ilvXG7oDemywe4WHufa02eo0mWSByvu7bpoCf9ZthOSboQcE7mKK76W9dm4sgzyhcJpSKELnpX0TOF7hTbrYXl0EZywMabtEu0jQKOt4Yo5/S0Fgmsds3B/8V5xKuCgbRTdeZqNl9iJsit8ub4ap4c4FMAXRbCymN1tEsFzLUjmQxwRoFSBhBmYhUTR5rNrsBVprKCMTtwhoGcU8e0PFBsPY6oI63hHQIiQXaYwxG8MJz6mViR4VoWh9tJAE0ua87RGVGgcIH1g4FuwD9B7MiJ9l6N1peeS7TYoTUWWOsJyhTUFQdzHGrb96VOB0wrekKoOFhoutBwUipEGzTOFEMcilLbjSNDAnLH0an3kBehboRoIupv07awQuQuPoUtj8t3KMnW1ZNtEMWQ6fxWP6XNtZULFbC2AB54+eYvlJBPiBA75ObZuS5zNDgjbCWub+k2h4TAqwdQCdGQm/PDRVMtJZwUxx4DthhX75Y070EBqqHkxZgEevt5XF8l/1YrrWAqheDAl8NGLfAmXHdKoI5UNLT3SwC/fKu0Bc/bZhyS49SxtYREu5Vy4sQALRqBwwjyIYjOsc/maqW3PJ6234MXADc8ZN6N6UNufy5UIXbHtliGlkrP1g9/TBpamn3/x2xbfAx8VOY55TxQukW0ufHsfJcTxQkEVTKN8vyqPf49TG5Rh8m7yH496AL9CPL2TE6LbR9elLJ6l31u6JYTPCkRgEjcrQ+sFgHRoKIYiW5Y82pPCXx62sGOHNC4svptUeLskyhck/5mnVRVAoqQ1PEJlUHzlm922DDdi56graK8DUf04ntN75d28+5LKdURhN3y83Qtdq6tIOq2vbwrVHn/zqzEkqybnDecvHUkLm2LdtBchfNt2dHj/Tw+MOmoTuapAPaXdhLkTZ9CNLgNvQJXNjdKM89Gj3DeS2dx4WkfRcc9HDSdyR+67z8VQO5qGLSj14Fy9LD2Qe0LUIaS2+w8ayJY3hlsammr30U0xKgNpHHDGKMVNeiq0HDIq6il852q9gpIZAiDJD4OyKRTb06+9x5QibWyolF+VVHfgAA9Scssghlug5rQEEjF06tKdlb2UsGKCdKU9rgIUFxr11WJC9Fy2SqTbKtMxfVm7F/PEY40Li+0MPPofB2d3mPEbZw36DNYtrka2ognHUgWI6iHO49mKvsSTqmC5m7gzqhEGkFbvezg1h5538DHIpuQvo+OyACjNpmcZ9V/kpdA7Ijpdl2qETi7MtJadnNBHBM3A3jP5RE6a6EnQs+PkFbGi5IhphNFcsH4teNkaASQLTdSPy0ZT59KJ5H1BGGbEGevBtYkRB5lx2f3WhAJBRABiEGkcBX4GMRfBDASI4TitkI8D2uPQ1bvFJR3zH2xMLA9fbV2QDpGOclvfbdRJRGV3FTknxhv2aR/GLYadXa4DUb+DwVN9OsjytKN4u4F+su8QYzpGl3f/ow5recdaFuLJHWiPtmZ/JyGNTO0LTfUiT/bUFu349/Q4ya92k9RJrdfiPjG4r/nTrmeKF+JqNgiyC/IPNniMRKUPgJr23LmI0Mhsx8TPmPg416G4+Uu4gakQrEcco8Ahlf5jR08dOQAIPPQC1tq0QvlrJ5M43KvtLmwjDxEDHPPxALXqbSJNASakGrFBZ4CEphP+Z1xp5K4qFegXClQa0S+m1EqfxHWo6oM3ekRUBHYf7eIHMsNoh1uOMRe5X16YMMgyl7SQyJf+Bn/VA5vyvXlL74aOUqhbyJiiZkOniRywfeHjAcAtNu/De4+LnHcDhfJntCZs7/u9J97yYB9QeGKSfgxAUpc2oubwahG1yYhtbQVPQhtLTcqNKKxLvJX6tIAKTDHdILAK6ij+Bqi3HkkokcXCSmOF9H9j1EF2TWJiD9PML+rUws2vOt8rJ0F00FqitrSQ1brol7uy4Mcw9UfWG3RS+LQn4A4SzMEK3G8yXlJ1c7SdU5Z3nhTTvLvoVROy9a7b+NM5tV+E4J9grG4s86aXstPSioQt+kU6LZHcraNTO5bYjFK6X1BH0olh1jyGYQ+5bq55INacAstCvFK0KsXMlPrnZrEjGB1W1pl5ft+WcnM5sJnseyprgwG7SOvmLfjzWryZC0WFo7VtFJGXaRoVhd21nM6PDJy+9EUSOUhkAIazPAfvul6dlWgpCGn2/N35UCfBf2gAXtosMjcoK33bkAH5r5blMRj2QdJGWdfMXInvb0Rwg941qJGgpPTAdayyHWkXmaSVXMHCJscucdX6OVqOx0aeYoZ/Uwt8K4QjeqIUMwH8JKfb8zCBZpOk1eF969j2YJWlpiUgir0KDdZ25IASN9mQs8FRDVc/zgf/czjZeQRj79QXLCSaCg6zmZ5z2IkafQO9afV+Y9leF0PmYVj0ykEiKlhdLyX/TV8DKlXo7me6JeK5ePK+wvo6sOOuWpPg5s+wrbhGor3/dSHGsOEO8F0JQ6yy5i8Z9lyi0jHkdpCuRjk5lKoLErdZ+K/AQv9iOvPb9uS0rsMdDJrct4aK+BPCx4mMxokc0gmnui+Tf/rAWwwa8aX9ApSBEoT6TxeeyrS7CjOlf2bMxbnwMxetOqOxEqHbppq2MBR1zA8xXO4CfemX+1mny8vyKfEDPMBPJUTQv1/Tp+r6LYGIrYzLeY399Jzxhvm3JmAyhu/V6cdQpZTwcWRYtaY7WcMCGwUA5mKF0UGpp2XIS7TikG0LEzdJTW+WyfCMp6yeE3qWNs1arR0aavRiraESd7hsk6LoZ6Qtemwo28eR2oPKzc9PVG2nZkRe/aLLIXhypJrOhJ6zYQwQ7eRPqIOrYrZnZ6/iUufZAlMKceIbg9iYKMMeYR8GGgenBgNt9XtnKEGKJj1ioNEt6HTAahznhyftY3MFWtvAtZAzXaFp/oEPbEdKQYCITAfc50bbJJe2oECPdD+HyX6rws2+MRS05+DcfGZaXcmFdfpxFEpWdUzBXiDXviTJ8T1S5EhIo+PnkaYwpCN8urbC4tRO5kNy8ZlqThqh+zjpH6krVUlhyNUKIF18Q==")]).then(function(assets){html=patchReaderViewpoint(patchParentNavigation(patchPrivateCardMedia(patchRecordedParentLayout(html,assets[0]),assets[1])));html=patchPrivateCardYears(patchSiteTitle(patchPrivateDisplayNames(patchFamilyConnections(html),assets[2])),assets[3]);document.open();document.write(html);document.close()})})
  .catch(function(e){go.disabled=false;bar.style.display='none';
   try{localStorage.removeItem(KEY)}catch(e2){}
   if(e&&e.message==='net'){say('Neizdevās ielādēt. Pamēģini pārlādēt lapu.',true)}
