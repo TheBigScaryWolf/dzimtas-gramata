@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Selgu dzimta</title>
+<title>Dzimtas koks</title>
 <style>
 :root{--bg:#f3eadb;--ink:#352b1d;--mut:#80735e;--line:#d6c9b0;--acc:#a8763c}
 *{box-sizing:border-box}
@@ -38,8 +38,8 @@ button[disabled]{opacity:.5;cursor:default}
     <path d="M23 4 L26.2 18.6 L41 15.4 L29.4 23 L41 30.6 L26.2 27.4 L23 42 L19.8 27.4 L5 30.6 L16.6 23 L5 15.4 L19.8 18.6 Z"
           fill="none" stroke="#a8763c" stroke-width="1.5" stroke-linejoin="round" opacity=".55"/>
   </svg>
-  <h1>Selgu dzimta</h1>
-  <p class="sub">ciltskoks</p>
+  <h1>Dzimtas koks</h1>
+  <p class="sub">Privāta ģimenes lapa</p>
   <form id="f">
     <input id="pw" type="password" placeholder="parole" autocomplete="current-password"
            autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -210,6 +210,9 @@ function patchFamilyCards(html){
 // Single-parent display corrections are encrypted with the existing book password.
 function readRecordedParentLayout(password){
  var encoded="vKYRSrh9wTZ17wEELUvBDYbELbFdktSlF8sOkXSz/JnCphLmLlvuWbQ6y++MBcalB+xqm6gmwwj3pRoyJYdUAoXmjuBNCNYlvQRU7Q0LAcAzUtKSJ0pD6knFS0g9NYVL6k4X9qo1ImX19p8quZx6KQSV+Pxjog9t3HaZQizmkpgt1CPy9e+gL0p7t4lS4cVvA6uGi7MZQnht/xNVK9NPdSO501SOzEnL6U84Wwl/D36OfEWBxjenFiyebBsrcLEJ2SIy2B79HMl27zcpGGcUbXgC8UsdlTwrpm0WK/hagZPYWcjq3TX7IZOso+pjbpfT6AgnHN9+o2ypyvlscphid23TmXulZDPYvUGlNM9dl6EjistGoiZv97zgZHFzpWYBV29zEpsD9U+hDTrFTjG/BWFEFoKnsXUwFtJBvE7JzkcSd0WwJIalO0kuy0+JcpTjlwMd+6HfKwLFUkzLCeMLyO0JTE5E9BVkGOyG2YJ+qeSJ+M1T3VhCdkCZHJwEg8WkzPA=";
+ return readEncryptedInlineList(password,encoded);
+}
+function readEncryptedInlineList(password,encoded){
  var bytes=Uint8Array.from(atob(encoded),function(ch){return ch.charCodeAt(0)});
  return crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
  .then(function(base){return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])})
@@ -287,6 +290,49 @@ function patchFamilyConnections(html){
  return html;
 }
 
+function patchSiteTitle(html){
+ return html.replace('<title>Selgu dzimta</title>','<title>Dzimtas koks</title>')
+            .replace('<div id="ttl">Selgu dzimta','<div id="ttl">Dzimtas koks');
+}
+function patchPrivateDisplayNames(html,entries){
+ if(!Array.isArray(entries)||!entries.length)return html;
+ var marker='\nvar UNITS=', start=html.indexOf(marker);
+ if(start<0||html.indexOf(marker,start+marker.length)>=0)return html;
+ start+=marker.length;
+ var end=html.indexOf(';\n',start);
+ if(end<0)return html;
+ var data;
+ try{data=JSON.parse(html.slice(start,end))}catch(e){return html}
+ if(!data||!Array.isArray(data.g))return html;
+ var people=new Map(), labelEdits=[];
+ data.g.forEach(function(g){
+  [g.c].concat(g.u.map(function(u){return u.sp})).forEach(function(p){
+   if(!p||!p.id)return;
+   if(!people.has(p.id))people.set(p.id,[]);
+   people.get(p.id).push(p);
+  });
+ });
+ function escapeText(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+ entries.forEach(function(e){
+  if(!e||typeof e.id!=='string'||typeof e.before!=='string'||typeof e.after!=='string'||!e.before||!e.after||e.before===e.after)return;
+  var matches=people.get(e.id)||[];
+  if(matches.length!==1||matches[0].n!==e.before)return;
+  var sameName=0;
+  people.forEach(function(found){found.forEach(function(p){if(p.n===e.before)sameName++})});
+  if(sameName===1)labelEdits.push([escapeText(e.before),escapeText(e.after)]);
+  matches[0].privateSearchAlias=e.before;
+  matches[0].n=e.after;
+ });
+ if(!entries.some(function(e){return e&&people.has(e.id)&&people.get(e.id).some(function(p){return p.privateSearchAlias===e.before})}))return html;
+ html=html.slice(0,start)+JSON.stringify(data).replace(/</g,'\\u003c')+html.slice(end);
+ labelEdits.forEach(function(pair){
+  var before='>'+pair[0]+'</text>',at=html.indexOf(before);
+  if(at>=0&&html.indexOf(before,at+before.length)<0)html=html.slice(0,at)+'>'+pair[1]+'</text>'+html.slice(at+before.length);
+ });
+ return html.replace('fold(p.n).indexOf(query)>-1','(fold(p.n).indexOf(query)>-1||(p.privateSearchAlias&&fold(p.privateSearchAlias).indexOf(query)>-1))')
+            .replace('viewFold(p.n).includes(needle)','(viewFold(p.n).includes(needle)||(p.privateSearchAlias&&viewFold(p.privateSearchAlias).includes(needle)))');
+}
+
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -301,7 +347,7 @@ function unlock(p,quiet){
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
   var html=patchPosterNavigation(patchPoster(new TextDecoder('utf-8').decode(plain)));
   html=patchFamilyCards(html)||html;
-  return Promise.all([readRecordedParentLayout(p),readFamilyCardMedia(p)]).then(function(assets){html=patchReaderViewpoint(patchParentNavigation(patchPrivateCardMedia(patchRecordedParentLayout(html,assets[0]),assets[1])));html=patchFamilyConnections(html);document.open();document.write(html);document.close()})})
+  return Promise.all([readRecordedParentLayout(p),readFamilyCardMedia(p),readEncryptedInlineList(p,"EdkhGk9+rdZowUTmFQ6cLlQr5aH3bRywzQ8C9K+KNSi3w84PMWJJjDPhlPiCtwj2a23nOoPLhv83276pfaxDN3q9SvzGIHkRdVrcLdCE+45m8T/yT2jQ1JTCT7qBwW+1e1lXBnoY6hz9AzzuS4TaPEGhbfYKdjngafn5uigscIyRwttL4JL6sBMY")]).then(function(assets){html=patchReaderViewpoint(patchParentNavigation(patchPrivateCardMedia(patchRecordedParentLayout(html,assets[0]),assets[1])));html=patchSiteTitle(patchPrivateDisplayNames(patchFamilyConnections(html),assets[2]));document.open();document.write(html);document.close()})})
  .catch(function(e){go.disabled=false;bar.style.display='none';
   try{localStorage.removeItem(KEY)}catch(e2){}
   if(e&&e.message==='net'){say('Neizdevās ielādēt. Pamēģini pārlādēt lapu.',true)}
