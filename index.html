@@ -371,7 +371,7 @@ function patchPrivateCardYears(html,entries){
  " }"
  ].join('\n')+'\n';
  var json=JSON.stringify(rows).replace(/</g,'\\u003c');
- return html.replace(sourceMarker,function(){return '<script type="application/json" id="private-card-year-data">'+json+'</script>'+sourceMarker})
+ return html.replace(sourceMarker,function(){return '<script type="application/json" id="private-card-year-data">'+json+'<\/script>'+sourceMarker})
             .replace(cardMarker,function(){return runtime+cardMarker})
             .replace(yearMarker,function(){return "var supplementedYear=supplementYear(p);\n   "+yearMarker+"\n   if(supplementedYear)document.getElementById('person-years').textContent=supplementedYear.label;"})
             .replace(notesMarker,function(){return "if(supplementedYear&&supplementedYear.note&&!entries.includes(supplementedYear.note))notes.append(el('p',supplementedYear.note));\n   "+notesMarker});
