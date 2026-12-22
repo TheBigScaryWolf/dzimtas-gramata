@@ -192,3 +192,5 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 .gramata{margin:0;padding:3px 0 3px 14px;text-indent:-14px;font-size:14px;line-height:1.5;color:var(--ink2);max-width:72ch}
 .gramata cite{color:var(--ink)}
 .gramata a{display:inline-block;text-indent:0;padding:3px 4px;margin:-3px -4px;color:var(--acc);text-underline-offset:3px}
+
+#koks .lapa.hl .p{stroke:#b07d1f;stroke-width:3}#koks .lapa.cur .p{stroke:#7a3d12;stroke-width:4.5}

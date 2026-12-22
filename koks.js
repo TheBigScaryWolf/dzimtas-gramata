@@ -354,7 +354,7 @@ pw.addEventListener('wheel',function(e){e.preventDefault();var r=pw.getBoundingC
 function drag(el,state){
  var pts=new Map(),pinch=null;function D(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
  el.addEventListener('pointerdown',function(e){
-  if(!e.target.closest('.card,.ftog,#l>text'))try{el.setPointerCapture(e.pointerId)}catch(_){}
+  if(!e.target.closest('.card,.ftog,.lapa'))try{el.setPointerCapture(e.pointerId)}catch(_){}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});el.classList.add('drag');
   if(pts.size===2){var v=Array.from(pts.values()),s=state.get();pinch={d:D(v[0],v[1]),cx:(v[0].x+v[1].x)/2,cy:(v[0].y+v[1].y)/2,s:s[0],x:s[1],y:s[2]}}});
  el.addEventListener('pointermove',function(e){if(!pts.has(e.pointerId))return;
@@ -366,7 +366,7 @@ function drag(el,state){
   else if(pts.size===1)state.set(s[0],s[1]+e.clientX-was.x,s[2]+e.clientY-was.y)});
  function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)el.classList.remove('drag')}
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
- var t0=0,x0=0,y0=0;el.addEventListener('pointerup',function(e){if(e.target.closest('.card,.ftog,#l>text'))return;var t=Date.now(),r=el.getBoundingClientRect();
+ var t0=0,x0=0,y0=0;el.addEventListener('pointerup',function(e){if(e.target.closest('.card,.ftog,.lapa'))return;var t=Date.now(),r=el.getBoundingClientRect();
   if(t-t0<330&&Math.abs(e.clientX-x0)<26&&Math.abs(e.clientY-y0)<26){state.tap(e.clientX-r.left,e.clientY-r.top);t0=0;return}t0=t;x0=e.clientX;y0=e.clientY});
 }
 drag(pw,{get:function(){return[ps,px,py]},set:function(s,x,y){ps=s;px=x;py=y;fitted=null;apply()},clamp:clamp,pinched:function(x,y){var was=overview;land(x,y);return was!==overview},tap:function(x,y){zoom(x,y,overview?6:ps<1?1.8:.55)}});
@@ -398,9 +398,9 @@ function show(next,keep){
  overview=false;only=null;mode=next;var drawn=next==='drawn';closePanel();
  $('v1').classList.toggle('on',drawn);$('v2').classList.toggle('on',!drawn);
  [['tb0','mine'],['tb2','all'],['tb1','drawn']].forEach(function(b){var on=b[1]===next;$(b[0]).classList.toggle('on',on);$(b[0]).setAttribute('aria-pressed',String(on))});
- ['find','hits','ptools','kas'].forEach(function(id){$(id).hidden=drawn});
+ ['ptools','kas'].forEach(function(id){$(id).hidden=drawn});
  try{history.replaceState(null,'',next==='drawn'?'#koks':next==='all'?'#visi':'#mans')}catch(e){}
- if(drawn){window.TREEFIT&&TREEFIT();return}
+ if(drawn){if(window.TREEFIT){TREEFIT();TREEMARK()}return}
  render();if(!keep)home();
 }
 function say(){
@@ -493,6 +493,7 @@ function clearSearch(restore){
 }
 function step(n){
  if(!hits.length)return;curHit=(curHit+n+hits.length)%hits.length;var id=hits[curHit];
+ if(mode==='drawn'){TREEGO(id);TREEMARK();hitsEl.textContent=(curHit+1)+' / '+hits.length;return}
  var closed=!nodes.has(id);if(mode!=='all'||closed){reveal(id);if(mode!=='all')show('all',true);else render()}
  centre(id,Math.max(phone()?.8:.85,Math.min(ps,1.4)));mark();hitsEl.textContent=(curHit+1)+' / '+hits.length;
 }
@@ -500,7 +501,7 @@ function search(){
  var text=q.value;if(fold(text).length<2){if(before){clearSearch(true);q.value=text}return}
  if(!before)before={mode:mode,col:Object.assign({},col),ps:ps,px:px,py:py};
  hits=find(text).map(function(h){return h.id});hitIds=new Set(hits);curHit=-1;nav.classList.toggle('on',hits.length>1);
- if(!hits.length){hitsEl.textContent='Nav atrasts';mark();return}step(1);
+ if(!hits.length){hitsEl.textContent='Nav atrasts';mark();if(mode==='drawn')TREEMARK();return}step(1);
 }
 q.addEventListener('input',function(){clearTimeout(st);st=setTimeout(search,160)});
 q.addEventListener('search',function(){if(!q.value&&before)clearSearch(true)});
@@ -596,21 +597,23 @@ tap(pw,'.card,.ftog',function(n){
 /* ---------- zīmētais koks ---------- */
 (function(){
  var t=$('koks'),w=$('wrap'),W=+t.getAttribute('width'),H=+t.getAttribute('height'),s=1,x=0,y=0,F=1;
- function lim(v){return Math.max(F*.6,Math.min(14,v))}
+ function lim(v){return Math.max(F*.7,Math.min(4,v))}
  function ap(){t.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(4)+')'}
  function geo(){F=Math.min(w.clientWidth/W,w.clientHeight/H)*.95}
- window.TREEFIT=function(){geo();var a=w.clientWidth,b=w.clientHeight;s=a<760?Math.max(F*2.6,.42):F;x=(a-W*s)/2;y=a<760?(b-H*s)*.42:(b-H*s)/2;ap()};
+ window.TREEFIT=function(){geo();var a=w.clientWidth,b=w.clientHeight;s=F;x=(a-W*s)/2;y=(b-H*s)/2+(a<760?0:10);ap()};
  function z(mx,my,k){var n=lim(s*k);x=mx-(mx-x)*(n/s);y=my-(my-y)*(n/s);s=n;ap()}
  w.addEventListener('wheel',function(e){e.preventDefault();var r=w.getBoundingClientRect();z(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0016))},{passive:false});
- drag(w,{get:function(){return[s,x,y]},set:function(a,b,c){s=a;x=b;y=c;ap()},clamp:lim,tap:function(a,b){z(a,b,s<F*3?2.6:.38)}});
+ drag(w,{get:function(){return[s,x,y]},set:function(a,b,c){s=a;x=b;y=c;ap()},clamp:lim,tap:function(a,b){z(a,b,s<.42?.9/s:F/s)}});
  $('zin').onclick=function(){z(w.clientWidth/2,w.clientHeight/2,1.55)};$('zout').onclick=function(){z(w.clientWidth/2,w.clientHeight/2,1/1.55)};
  $('zfit').onclick=function(){geo();s=F;x=(w.clientWidth-W*s)/2;y=(w.clientHeight-H*s)/2;ap()};
- var names=new Map(),info=new WeakMap();function norm(v){return String(v||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('lv')}
- P.forEach(function(v){[v.p.n,v.p.privateSearchAlias].forEach(function(n){if(!n)return;var k=norm(n);if(!names.has(k))names.set(k,[]);names.get(k).push(v.p)})});
- document.querySelectorAll('#koks #l > text').forEach(function(n){
-  var name=String(n.firstChild&&n.firstChild.nodeValue||'').trim(),ts=n.querySelector('tspan'),yr=ts?ts.textContent.trim():'',c=names.get(norm(name))||[],m=c.filter(function(p){return yr&&p.y===yr}),p=c.length===1?c[0]:m.length===1?m[0]:null;
-  info.set(n,p||{n:name,y:yr});n.setAttribute('role','button');n.setAttribute('tabindex','0');n.setAttribute('aria-label',name||'Vārds nav norādīts')});
- tap(w,'#l > text',function(n){openCard(info.get(n))});
+ var leaf=new Map(),vb=t.viewBox.baseVal;t.querySelectorAll('.lapa').forEach(function(n){leaf.set(n.dataset.id,n)});
+ function at(n){var m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(n.getAttribute('transform'));return[+m[1]-vb.x,+m[2]-vb.y]}
+ function go(n,k){var c=at(n);s=lim(k);x=w.clientWidth/2-c[0]*s;y=w.clientHeight/2-c[1]*s;ap()}
+ /* Atrod lapu zīmētajā kokā un iezīmē atrastos cilvēkus. */
+ window.TREEGO=function(id){var n=leaf.get(id);if(n)go(n,Math.max(s,.9))};
+ window.TREEMARK=function(){leaf.forEach(function(n,id){n.classList.toggle('es',id===(vp||me));n.classList.toggle('hl',hitIds.has(id));n.classList.toggle('cur',curHit>=0&&hits[curHit]===id)})};
+ /* No tāluma pieskāriens pietuvina, tuvumā atver kartīti. */
+ tap(w,'.lapa',function(n){if(s<.42)go(n,.9);else openCard(P.get(n.dataset.id).p)});
  addEventListener('resize',function(){if(mode==='drawn')TREEFIT()});
 })();
 

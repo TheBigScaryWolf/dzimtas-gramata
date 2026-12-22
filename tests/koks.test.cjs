@@ -40,6 +40,19 @@ const inspect = () => {
   all.forEach(s => list.forEach(c => { if (s.x1 < c.x + c.w - 1 && s.x2 > c.x + 1 && s.y1 < c.y + c.h - 1 && s.y2 > c.y + 1) out.overCard++; }));
   return out;
 };
+// Zīmētais koks: neviena lapa neskar citu lapu vai zaru, neviens vārds nav uz zara.
+const checkDrawn = () => {
+  const svg = document.getElementById('koks'), up = svg.getScreenCTM().inverse(), bad = [], box = e => { const b = e.getBBox(), m = up.multiply(e.getScreenCTM()), c = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m)); return { x1: Math.min(...c.map(p => p.x)), x2: Math.max(...c.map(p => p.x)), y1: Math.min(...c.map(p => p.y)), y2: Math.max(...c.map(p => p.y)) }; };
+  const wood = [...svg.querySelectorAll('#b path,#b circle,#t path')].map(e => ({ e, ...box(e), fill: !!e.closest('#b') }));
+  const leaves = [...svg.querySelectorAll('.lapa')].map(g => { const e = g.querySelector('.p'), m = up.multiply(e.getScreenCTM()), L = e.getTotalLength(), pts = []; for (let i = 0; i < 48; i++) { const q = e.getPointAtLength(L * i / 48); pts.push(new DOMPoint(q.x * .955, q.y * .955)); } g.querySelectorAll('text').forEach(n => { const b = n.getBBox(); for (let i = 0; i <= 12; i++) for (const y of [.2, .55, .9]) pts.push(new DOMPoint(b.x + b.width * i / 12, b.y + b.height * y)); }); return { g, e, inv: m.inverse(), pts: pts.map(q => q.matrixTransform(m)), ...box(e) }; });
+  const hit = (a, b) => a.x1 < b.x2 + 3 && b.x1 < a.x2 + 3 && a.y1 < b.y2 + 3 && b.y1 < a.y2 + 3;
+  leaves.forEach((a, i) => {
+    wood.forEach(w => { if (hit(a, w) && a.pts.some(q => w.fill ? w.e.isPointInFill(q) : w.e.isPointInStroke(q))) bad.push('zars ' + i); });
+    leaves.forEach((b, j) => { if (i !== j && hit(a, b) && a.pts.some(q => b.e.isPointInFill(q.matrixTransform(b.inv)))) bad.push('lapa ' + i + '/' + j); });
+    a.g.querySelectorAll('text').forEach(n => { const b = n.getBBox(); [[b.x + 1, b.y + b.height * .3], [b.x + b.width - 1, b.y + b.height * .3], [b.x + 1, b.y + b.height * .75], [b.x + b.width - 1, b.y + b.height * .75]].forEach(([x, y]) => { if (!a.e.isPointInFill(new DOMPoint(x, y))) bad.push('teksts ārpus lapas ' + i); }); });
+  });
+  return bad;
+};
 const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'merged', 'overCard']) assert.equal(r[k], 0, k + ' ' + JSON.stringify(r)); assert.equal(r.nodes, r.cards, 'katrs cilvēks vienreiz'); };
 
 (async () => {
@@ -58,6 +71,7 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
   const parents = new Map(); U.g.forEach(g => g.u.forEach(u => u.k.forEach(k => parents.set(k.id, [g.c.id, ...(u.sp ? [u.sp.id] : [])])))); (U.extra || []).forEach(f => f.children.forEach(c => { if (!parents.has(c)) parents.set(c, f.parents); }));
   const ancestors = id => { const s = new Set(), q = [id]; while (q.length) (parents.get(q.pop()) || []).forEach(p => { if (!s.has(p)) { s.add(p); q.push(p); } }); return s; };
   const named = people.filter(p => p.n && !/nav (norādīt|zinām)/i.test(p.n));
+  const drawnTarget = named.find(p => p.n.split(' ').length === 2 && named.filter(q => q.n.includes(p.n)).length === 1);
   // Mans ciltskoks: senči, brāļi un māsas ar abiem vecākiem, partneri un visi pēcnācēji.
   const unions = U.g.flatMap(g => g.u.map(u => ({ ps: [g.c.id, ...(u.sp ? [u.sp.id] : [])], ks: u.k.map(k => k.id) })).filter(f => f.ps.length > 1 || f.ks.length)); const inUnion = new Set(unions.flatMap(f => f.ks)); (U.extra || []).forEach(f => { const ks = f.children.filter(c => !inUnion.has(c)); if (ks.length || f.parents.length > 1) unions.push({ ps: f.parents, ks }); });
   const kinOf = id => { const out = new Set([id, ...ancestors(id)]), mine = new Set(parents.get(id) || []); unions.forEach(f => { if (f.ks.length && f.ps.some(p => mine.has(p))) [...f.ps, ...f.ks].forEach(x => out.add(x)); }); const seen = new Set([id]), q = [id]; while (q.length) { const x = q.pop(); unions.forEach(f => { if (f.ps.includes(x)) { f.ps.forEach(p => out.add(p)); f.ks.forEach(k => { out.add(k); if (!seen.has(k)) { seen.add(k); q.push(k); } }); } }); } for (let n = -1; n !== out.size;) { n = out.size; unions.forEach(f => { if (f.ks.some(k => out.has(k)) && f.ps.some(p => out.has(p))) f.ps.forEach(p => out.add(p)); }); } return out; };
@@ -122,7 +136,14 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
 
       // Zīmētais koks un attēls.
       if (width > 760) await page.click('#tb1'); else { await page.click('#more'); await page.click('#tb1t'); }
-      assert.ok(await page.isVisible('#koks')); await page.locator('#koks #l > text').first().evaluate(n => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))); assert.ok(await page.isVisible('#person-card')); await page.click('#person-close'); await page.click('#tb2');
+      assert.ok(await page.isVisible('#koks')); assert.ok(!(await page.isVisible('#person-card')));
+      const drawn = await page.evaluate(() => { const l = [...document.querySelectorAll('#koks .lapa')]; return { n: l.length, ids: new Set(l.map(e => e.dataset.id)).size, names: l.map(e => [e.dataset.id, [...e.querySelectorAll('text')].map(x => x.textContent).join(' ')]) }; });
+      assert.equal(drawn.n, people.length); assert.equal(drawn.ids, people.length, 'zīmētajā kokā katrs cilvēks tieši vienu reizi');
+      // Vārdi lapās atbilst datiem.
+      { const flat = s => s.replace(/\s+/g, '').normalize('NFC'), by = new Map(people.map(p => [p.id, flat(p.n)])); for (const [id, text] of drawn.names) assert.ok(flat(text).startsWith(by.get(id)), text); }
+      if (width === 1440) { const bad = await page.evaluate(checkDrawn); assert.deepEqual(bad, [], 'zīmētajā kokā kaut kas pārklājas'); }
+      await page.fill('#q', drawnTarget.n); await page.waitForTimeout(350); assert.ok(await page.evaluate(id => { const r = document.querySelector('#koks .lapa.cur')?.getBoundingClientRect(); return !!r && r.x > 0 && r.right < innerWidth && r.y > 0 && r.bottom < innerHeight && r.width > 60; }), 'meklēšana zīmētajā kokā');
+      await page.locator('#koks .lapa.cur').evaluate(n => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))); assert.ok(await page.isVisible('#person-card')); await page.click('#person-close'); await page.fill('#q', ''); await page.click('#tb2');
       await page.click('#more'); const [file] = await Promise.all([page.waitForEvent('download'), page.click('#pexport')]), svg = fs.readFileSync(await file.path(), 'utf8'); assert.equal((svg.match(/<g class="card/g) || []).length, people.length); assert.doesNotMatch(svg, /data-id=|<script|@I\d/);
       assert.ok(await page.evaluate(t => !new DOMParser().parseFromString(t, 'image/svg+xml').querySelector('parsererror'), svg));
 
