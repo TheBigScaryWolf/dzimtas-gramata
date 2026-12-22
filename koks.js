@@ -545,24 +545,20 @@ function noteEl(t){
  if(l.length>1&&l[0].length<70&&!/[.!?]$/.test(l[0]))box.append(el('h3',l.shift()));
  l.forEach(function(x){if(x.trim())box.append(el('p',x))});if(last){var s=el('p',last);s.className='avots';box.append(s)}return box;
 }
-/* Radinieka grāmatas un raksti ar saitēm uz bibliotēkām. */
-function booksEl(list,b){
- var box=el('section'),tint=b!=null?TINT[b%TINT.length]:null;box.className='gramatas';
- [['b','Grāmatas','Grāmata'],['r','Raksti un publikācijas','Raksti un publikācijas']].forEach(function(kind){
-  var some=list.filter(function(x){return (x.k||'b')===kind[0]});if(!some.length)return;box.append(el('h3',some.length>1?kind[1]:kind[2]));
-  some.forEach(function(x){
-   var row=el('div'),cover=el('span',x.y),text=el('div'),t=el('strong',x.t);row.className='gramata';cover.className=kind[0]==='b'?'vaks':'vaks lapa';cover.setAttribute('aria-hidden','true');
-   if(tint&&kind[0]==='b')cover.style.background=tint[1];
-   text.append(t,el('p',x.y+'. '+x.d));var st=el('p',x.s);st.className='kur'+(x.free?' brivi':'');text.append(st);
-   if(/^https:\/\//.test(x.u||'')){var a=el('a',x.l||'Atvērt');a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.className=x.free?'btn main':'btn';a.setAttribute('aria-label',(x.l||'Atvērt')+': '+x.t+' (atveras jaunā cilnē)');text.append(a)}
-   row.append(cover,text);box.append(row)})});
+/* Radinieka grāmatas un raksti: īsas atsauces zem biogrāfijas. */
+function booksEl(list){
+ var box=el('section'),ul=el('ul');box.append(el('h3',list.every(function(x){return x.k==='r'})?'Publikācijas':'Grāmatas un publikācijas'),ul);
+ list.forEach(function(x){
+  var li=el('li');li.className='gramata';li.append(el('cite',x.t),', '+x.y+'. '+x.d+(x.s?' '+x.s+'.':''));
+  if(/^https:\/\//.test(x.u||'')){var a=el('a',x.free?'Lasīt':'Avots');a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',a.textContent+': '+x.t+' (atveras jaunā cilnē)');li.append(' ',a)}
+  ul.append(li)});
  return box;
 }
 function openCard(p){
  var id=p.id&&P.has(p.id)?p.id:null,a=id&&Object.prototype.hasOwnProperty.call(ARCHIVE.people,id)?ARCHIVE.people[id]:null;
  title.textContent=p.n||'Vārds nav norādīts';avatar($('person-ava'),id);$('person-ava').hidden=!id;
  $('person-years').textContent=p.y?(p.y[0]==='*'?'Dzimšanas gads: '+p.y.slice(1):p.y):'';
- var notes=$('person-notes'),photos=$('person-photos'),rel=$('person-relations'),bk=$('person-books');notes.replaceChildren();bk.replaceChildren();if(a&&a.books&&a.books.length)bk.append(booksEl(a.books,BR.of[id]));photos.replaceChildren();rel.replaceChildren();
+ var notes=$('person-notes'),photos=$('person-photos'),rel=$('person-relations'),bk=$('person-books');notes.replaceChildren();bk.replaceChildren();if(a&&a.books&&a.books.length)bk.append(booksEl(a.books));photos.replaceChildren();rel.replaceChildren();
  (a&&a.notes||[]).forEach(function(t){if(typeof t==='string'&&t.trim())notes.append(noteEl(t))});
  var src=UNITS.yn&&UNITS.yn[id];if(src){src=el('p',src);src.className='avots';notes.append(src)}
  (a&&a.photos||[]).forEach(function(f){

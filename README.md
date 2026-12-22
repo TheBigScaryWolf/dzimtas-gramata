@@ -34,7 +34,7 @@ Datu lauki blokā `dati`: `g` ir ģimeņu grupas, `gen` paaudzes rinda, `o` viet
 `u` partneri un kopīgie bērni, `extra` vecāku saites ārpus grupām, `br` dzimtu krāsas,
 `marks` norāda, vai kartītē ir bildes (1), pieraksti (2) un grāmatas (4). Blokā `arhivs` katram
 cilvēkam ir `notes`, `photos` un, ja viņš ko sarakstījis, `books` (`t` nosaukums, `y` gads, `d` apraksts,
-`s` kur lasāma, `u` saite, `l` pogas teksts, `free` brīvi lasāma, `k:'r'` raksts, nevis grāmata).
+`u` saite, `free` brīvi lasāma, `k:'r'` raksts, nevis grāmata).
 
 ## Pirms publicēšanas
 

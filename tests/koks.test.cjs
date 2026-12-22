@@ -111,7 +111,7 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       // Radinieku grāmatas: katram autoram redzamas visas, saites drošas un atveras jaunā cilnē.
       for (const [id, v] of Object.entries(ARCH).filter(([, v]) => v.books)) {
         await page.evaluate(id => { KOKS.choose(id); document.querySelector('.card.home').dispatchEvent(new MouseEvent('click', { bubbles: true })); }, id);
-        assert.equal(await page.locator('#person-books .gramata').count(), v.books.length); const links = await page.$$eval('#person-books a', n => n.map(a => [a.protocol, a.target, a.rel])); assert.equal(links.length, v.books.filter(b => b.u).length); links.forEach(l => assert.deepEqual(l, ['https:', '_blank', 'noopener noreferrer']));
+        assert.equal(await page.locator('#person-books .gramata').count(), v.books.length); assert.ok(await page.evaluate(() => document.getElementById('person-notes').compareDocumentPosition(document.getElementById('person-books')) & 4), 'grāmatām jābūt zem biogrāfijas'); const links = await page.$$eval('#person-books a', n => n.map(a => [a.protocol, a.target, a.rel])); assert.equal(links.length, v.books.filter(b => b.u).length); links.forEach(l => assert.deepEqual(l, ['https:', '_blank', 'noopener noreferrer']));
         assert.ok(await page.evaluate(() => { const d = document.getElementById('person-card'); return d.scrollWidth <= d.clientWidth + 1; }), 'grāmatas neietilpst kartītē'); await page.click('#person-close');
       }
       await page.evaluate(id => KOKS.choose(id), home.id);

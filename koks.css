@@ -185,14 +185,10 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 @media(max-width:1080px) and (min-width:761px){#ttl i{display:none}#views button{padding:0 11px}#find{max-width:200px}}
 @media(max-height:560px){#sakums .kermenis{padding-top:12px}#sakums svg{display:none}}
 
-/* grāmatas kartītē */
-.gramatas h3{margin:20px 0 10px;font-size:16px;font-weight:600}
-.gramata{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start;margin:0 0 18px}
-.vaks{display:flex;align-items:flex-end;justify-content:center;width:56px;height:78px;padding-bottom:9px;border-radius:2px 5px 5px 2px;background:#8a6a3a;color:#fffaf0;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:inset 7px 0 0 rgba(30,20,5,.2),inset 0 0 0 1px rgba(30,20,5,.16),0 2px 6px rgba(80,62,34,.2)}
-.vaks.lapa{background:#fffdf6;color:#5a4a28;border-radius:2px;box-shadow:inset 0 0 0 1px #cdbb96,0 2px 5px rgba(80,62,34,.12)}
-.gramata strong{display:block;font-size:17.5px;line-height:1.3;font-weight:600}
-.gramata p{margin:3px 0 0;font-size:15px;line-height:1.45;color:var(--ink2);max-width:54ch}
-.gramata .kur{font-size:14px;color:var(--mut)}
-.gramata .kur.brivi{color:#3d6b3f;font-weight:600}
-.gramata .btn{display:inline-flex;align-items:center;margin-top:9px;text-decoration:none;color:var(--ink)}
-.gramata .btn.main{color:#fff8e8}
+/* grāmatas kartītē: atsauces */
+#person-books section{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+#person-books h3{margin:0 0 5px;font-size:14px;font-weight:600;color:var(--mut)}
+#person-books ul{margin:0;padding:0;list-style:none}
+.gramata{margin:0;padding:3px 0 3px 14px;text-indent:-14px;font-size:14px;line-height:1.5;color:var(--ink2);max-width:72ch}
+.gramata cite{color:var(--ink)}
+.gramata a{display:inline-block;text-indent:0;padding:3px 4px;margin:-3px -4px;color:var(--acc);text-underline-offset:3px}
