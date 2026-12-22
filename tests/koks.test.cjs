@@ -115,6 +115,9 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       await page.click('#phome'); const before = await page.locator('.card').count(); await page.evaluate(() => document.querySelector('.ftog').dispatchEvent(new MouseEvent('click', { bubbles: true }))); const closed = await page.locator('.card').count(); assert.ok(closed < before); clean(await page.evaluate(inspect));
       await page.click('#more'); await page.click('#pnone'); clean(await page.evaluate(inspect)); assert.equal(await page.locator('.card.home').count(), 1); await page.click('#more'); await page.click('#pall'); assert.equal(await page.locator('.card').count(), people.length);
 
+      // Katru zaru aizver atsevišķi: palikušajiem līnijas nedrīkst pārtrūkt. (Otrs vecāks drīkst būt aizvērtajā zarā.)
+      if (name === 'dators') for (const k of await page.$$eval('.ftog', n => n.map(x => x.dataset.t))) { await page.evaluate(k => document.querySelector('.ftog[data-t="' + k + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })), k); const r = await page.evaluate(inspect); assert.ok(r.cards < people.length, 'zars neaizveras'); clean({ ...r, lone: 0 }); await page.click('#more'); await page.click('#pall'); }
+
       // Meklēšana atrod cilvēku un pēc tam atgriež iepriekšējo skatu.
       await page.click('#tb0'); await page.fill('#q', loner.n); await page.waitForSelector('.card.cur'); assert.equal(await page.locator('.card.cur').getAttribute('data-id'), loner.id); await page.fill('#q', ''); await page.waitForFunction(() => KOKS.state().mode === 'mine');
 

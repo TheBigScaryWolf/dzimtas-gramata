@@ -38,7 +38,8 @@ function walk(id,map){var seen=new Set(),next=[id];for(var i=0;i<next.length;i++
 var MAXG=G.reduce(function(n,g){return Math.max(n,g.gen)},0);
 var prim={},kids={},hiddenCount={};
 G.forEach(function(g){kids[g.i]=[];prim[g.i]=-1});
-G.forEach(function(g){var v=(parents.get(g.c.id)||[]),p=-1;v.forEach(function(id){if(p<0)p=P.get(id).g});if(p>=0&&p!==g.i){prim[g.i]=p;kids[p].push(g.i)}});
+// Zars pieder galvenā cilvēka vecākiem; ja tie nav zināmi — partnera vecākiem.
+G.forEach(function(g){var p=-1;[g.c].concat(g.u.map(function(u){return u.sp}).filter(Boolean)).forEach(function(c){(parents.get(c.id)||[]).forEach(function(id){var q=P.get(id).g;if(p<0&&q!==g.i)p=q})});if(p>=0){prim[g.i]=p;kids[p].push(g.i)}});
 (function count(){function c(i){return kids[i].reduce(function(n,k){return n+byId[k].n+c(k)},0)}G.forEach(function(g){hiddenCount[g.i]=c(g.i)})})();
 
 /* ---------- stāvoklis ---------- */
@@ -118,7 +119,6 @@ function layout(){
  function off(id){return inGroup(id)+CW/2}
  var links=[];families.forEach(function(f){
   var ps=f.parents.filter(visible),ks=f.kids.filter(visible);if(!ps.length)return;
-  if(mode==='all'&&col[P.get(f.parents[0]).g])ks=[];
   var one=ps.every(function(p){return P.get(p).g===P.get(ps[0]).g});
   ks.forEach(function(k){(one?[ps]:ps.map(function(p){return[p]})).forEach(function(set){
    links.push({k:mode==='mine'&&(k===vp||up.has(k))?60:1,p:P.get(set[0]).g,po:set.reduce(function(s,p){return s+off(p)},0)/set.length,c:P.get(k).g,co:off(k)})})})});
@@ -143,7 +143,6 @@ function routes(span){
  function port(b,x,lim){var used=bands[b].ports;for(var j=0;j<25;j++){var xx=x+(j?Math.ceil(j/2)*8*(j%2?1:-1):0);if(Math.abs(xx-x)<=(lim||90)&&!used.some(function(v){return Math.abs(v-xx)<7})){used.push(xx);return xx}}used.push(x);return x}
  families.forEach(function(f){
   var ps=f.parents.filter(visible),ks=f.kids.filter(visible);
-  if(mode==='all'&&col[P.get(f.parents[0]).g])ks=[];
   if(!ps.length||(ps.length<2&&!ks.length))return;
   var r=Math.max.apply(null,ps.map(rowOf)),t={key:f.key,r:r,ps:ps,ks:ks,drops:[],tips:[]};
   if(ps.length===2){
