@@ -128,6 +128,8 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
         const days = K.birthdays(new Date(2027, 1, 1));
         return { bad, n: f.length, days: days.length, sorted: days.every((d, i) => !i || days[i - 1].next <= d.next), today: days.filter(d => d.days < 0 || d.days > 366).length };
       });
+      const texts = await page.evaluate(() => { const o = []; for (const v of Object.values(JSON.parse(document.getElementById('arhivs').textContent).people)) { o.push(...(v.notes || []), ...(v.photos || []).map(x => x.caption || '')); } o.push(...Object.values(window.UNITS.yn || {})); return o; });
+      assert.ok(texts.length > 100 && !texts.some(t => /\bgeni\b|\[koks\]|@@|^#/i.test(t)), 'tekstos palikušas tehniskas atsauces');
       assert.deepEqual(extra.bad, []); assert.ok(extra.n > 20 && extra.days > 5 && extra.sorted && !extra.today, 'dzimšanas dienas');
       for (const [button, dialog] of [['#p-radi', '#radi'], ['#p-dienas', '#dienas'], ['#p-labot', '#labot']]) {
         await page.click('#more'); await page.click(button); assert.ok(await page.$eval(dialog, d => d.open), dialog + ' neatveras');
