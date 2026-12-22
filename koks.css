@@ -83,8 +83,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .mdot{fill:#97845f}
 .gcase{stroke:var(--bg);stroke-width:var(--gc,7);fill:none;stroke-linejoin:round}
 .gline{stroke:var(--gold);stroke-width:var(--gw,3.2);fill:none;stroke-linejoin:round;stroke-linecap:round}
-#psvg.mine .drop{stroke:var(--gold);stroke-width:var(--dm,2)}
-#psvg.mine .mdot{fill:var(--gold)}
+.mdot.on{fill:var(--gold)}
 .card{cursor:pointer}
 .cbg{fill:var(--card);stroke:#c3b18c;stroke-width:1.2}
 .band{fill:#d9cbaa}
@@ -171,11 +170,11 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
  #ptools>button{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
  #viewpoint-open span:last-child{display:none}#viewpoint-open .ava{width:40px;height:40px}
  #more span{display:none}#more:after{content:"⋯";font-size:26px;line-height:1}
- .ctl{right:10px;bottom:calc(70px + var(--safe))}.ctl button{width:44px;height:44px}
+ .ctl{right:10px;bottom:calc(68px + var(--safe));flex-direction:row}.ctl button{width:44px;height:44px}
  #kas{left:10px;max-width:calc(100% - 20px);font-size:13px}
  #gut .gl{padding-left:8px;font-size:12px}#gut .gl span{display:none}
  #panel{left:8px;right:8px;width:auto;bottom:calc(68px + var(--safe));max-height:calc(100dvh - 140px)}
- #mmap{right:auto;left:10px;bottom:calc(70px + var(--safe))}
+ #mmap{right:auto;left:10px;bottom:calc(122px + var(--safe))}
  #person-card{padding:16px;width:calc(100% - 16px);max-height:92dvh}.pc-head .ava{width:70px;height:70px;font-size:24px}.pc-head{gap:12px}
 }
 @media(min-width:761px){.tel{display:none!important}}

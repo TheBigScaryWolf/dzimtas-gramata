@@ -9,7 +9,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
 // Pārbauda zīmēto koku pret datiem: katra ģimene ir viena savienota līnija, un līnijas nejaucas.
 const inspect = () => {
   const S = KOKS.state(), cards = new Map([...document.querySelectorAll('#psvg .card')].map(n => { const r = n.querySelector('.cbg'); return [n.dataset.id, { x: +r.getAttribute('x'), y: +r.getAttribute('y'), w: +r.getAttribute('width'), h: +r.getAttribute('height') }]; }));
-  const out = { mode: S.mode, cards: cards.size, nodes: document.querySelectorAll('#psvg .card').length, overlap: 0, order: 0, broken: 0, relations: 0, merged: 0, overCard: 0, tight: 0 };
+  const out = { mode: S.mode, cards: cards.size, nodes: document.querySelectorAll('#psvg .card').length, overlap: 0, order: 0, lone: 0, broken: 0, relations: 0, merged: 0, overCard: 0, tight: 0 };
   const list = [...cards.values()];
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; if (a.x < b.x + b.w - .5 && b.x < a.x + a.w - .5 && a.y < b.y + b.h - .5 && b.y < a.y + a.h - .5) out.overlap++; }
   const seg = new Map(), all = [];
@@ -24,6 +24,7 @@ const inspect = () => {
   const touches = (s, c, top) => top ? s.x1 >= c.x + 4 && s.x2 <= c.x + c.w - 4 && Math.abs(s.y2 - c.y) < .6 : (s.x1 >= c.x + 4 && s.x2 <= c.x + c.w - 4 && Math.abs(s.y1 - c.y - c.h) < .6) || ((Math.abs(s.x1 - c.x - c.w) < .6 || Math.abs(s.x2 - c.x) < .6) && s.y1 > c.y && s.y1 < c.y + c.h);
   KOKS.families.forEach(f => {
     const ps = f.parents.filter(p => cards.has(p)), ks = f.kids.filter(k => cards.has(k)); if (!ps.length || (!ks.length && ps.length < 2)) return;
+    if (ks.length && ps.length !== f.parents.length) out.lone++; // bērnam nedrīkst trūkt otra zināmā vecāka
     ks.forEach(k => ps.forEach(p => { out.relations++; if (cards.get(p).y >= cards.get(k).y) out.order++; }));
     const ss = seg.get(f.key) || []; if (!ss.length) { out.broken++; return; }
     const seen = new Set([0]), q = [0]; while (q.length) { const a = ss[q.pop()]; ss.forEach((b, i) => { if (!seen.has(i) && near(a, b)) { seen.add(i); q.push(i); } }); }
@@ -39,7 +40,7 @@ const inspect = () => {
   all.forEach(s => list.forEach(c => { if (s.x1 < c.x + c.w - 1 && s.x2 > c.x + 1 && s.y1 < c.y + c.h - 1 && s.y2 > c.y + 1) out.overCard++; }));
   return out;
 };
-const clean = r => { for (const k of ['overlap', 'order', 'broken', 'merged', 'overCard']) assert.equal(r[k], 0, k + ' ' + JSON.stringify(r)); assert.equal(r.nodes, r.cards, 'katrs cilvēks vienreiz'); };
+const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'merged', 'overCard']) assert.equal(r[k], 0, k + ' ' + JSON.stringify(r)); assert.equal(r.nodes, r.cards, 'katrs cilvēks vienreiz'); };
 
 (async () => {
   assert.ok(process.env.BOOK_PASS, 'Vajag BOOK_PASS');
@@ -56,7 +57,10 @@ const clean = r => { for (const k of ['overlap', 'order', 'broken', 'merged', 'o
   const parents = new Map(); U.g.forEach(g => g.u.forEach(u => u.k.forEach(k => parents.set(k.id, [g.c.id, ...(u.sp ? [u.sp.id] : [])])))); (U.extra || []).forEach(f => f.children.forEach(c => { if (!parents.has(c)) parents.set(c, f.parents); }));
   const ancestors = id => { const s = new Set(), q = [id]; while (q.length) (parents.get(q.pop()) || []).forEach(p => { if (!s.has(p)) { s.add(p); q.push(p); } }); return s; };
   const named = people.filter(p => p.n && !/nav (norādīt|zinām)/i.test(p.n));
-  const home = people.find(p => p.id === U.homeId), loner = named.find(p => !parents.has(p.id) && people.filter(x => x.n === p.n).length === 1 && p.n.split(' ').length > 1);
+  // Mans ciltskoks: senči, brāļi un māsas ar abiem vecākiem, partneri un visi pēcnācēji.
+  const unions = U.g.flatMap(g => g.u.map(u => ({ ps: [g.c.id, ...(u.sp ? [u.sp.id] : [])], ks: u.k.map(k => k.id) })).filter(f => f.ps.length > 1 || f.ks.length)); const inUnion = new Set(unions.flatMap(f => f.ks)); (U.extra || []).forEach(f => { const ks = f.children.filter(c => !inUnion.has(c)); if (ks.length || f.parents.length > 1) unions.push({ ps: f.parents, ks }); });
+  const kinOf = id => { const out = new Set([id, ...ancestors(id)]), mine = new Set(parents.get(id) || []); unions.forEach(f => { if (f.ks.length && f.ps.some(p => mine.has(p))) [...f.ps, ...f.ks].forEach(x => out.add(x)); }); const seen = new Set([id]), q = [id]; while (q.length) { const x = q.pop(); unions.forEach(f => { if (f.ps.includes(x)) { f.ps.forEach(p => out.add(p)); f.ks.forEach(k => { out.add(k); if (!seen.has(k)) { seen.add(k); q.push(k); } }); } }); } for (let n = -1; n !== out.size;) { n = out.size; unions.forEach(f => { if (f.ks.some(k => out.has(k)) && f.ps.some(p => out.has(p))) f.ps.forEach(p => out.add(p)); }); } return out; };
+  const home = people.find(p => p.id === U.homeId), loner = named.find(p => !parents.has(p.id) && kinOf(p.id).size <= 2 && !unions.some(f => f.ps.includes(p.id) && f.ks.length) && people.filter(x => x.n === p.n).length === 1 && p.n.split(' ').length > 1);
 
   const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f)) return r.writeHead(404).end(); r.setHeader('content-type', MIME[path.extname(f)] || 'text/plain'); fs.createReadStream(f).pipe(r); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = 'http://127.0.0.1:' + srv.address().port + '/';
@@ -75,14 +79,14 @@ const clean = r => { for (const k of ['overlap', 'order', 'broken', 'merged', 'o
       await page.fill('#vards', 'zzzz'); assert.match(await page.innerText('#cik'), /kokā nav/); assert.equal(await page.locator('#vardi button').count(), 0);
       await page.fill('#vards', typed); await first.click(); assert.ok(!(await page.isVisible('#sakums')));
 
-      // Mans ciltskoks: tieši visi senči, un paša kartīte nav zem pogām.
-      const up = ancestors(home.id), mine = await page.evaluate(inspect); clean(mine); assert.equal(mine.mode, 'mine'); assert.equal(mine.cards, up.size + 1);
-      assert.deepEqual(new Set(await page.$$eval('#psvg .card', n => n.map(x => x.dataset.id))), new Set([...up, home.id]));
+      // Mans ciltskoks: tieši visi savējie, un paša kartīte nav zem pogām.
+      const up = ancestors(home.id), kin = kinOf(home.id), mine = await page.evaluate(inspect); clean(mine); assert.equal(mine.mode, 'mine'); assert.equal(mine.cards, kin.size);
+      assert.deepEqual(new Set(await page.$$eval('#psvg .card', n => n.map(x => x.dataset.id))), kin);
       const free = await page.evaluate(() => { const r = document.querySelector('.card.home .cbg').getBoundingClientRect(), bad = []; for (const [x, y] of [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [r.left + 5, r.bottom - 5], [r.right - 5, r.bottom - 5], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]]) { const e = document.elementFromPoint(x, y); if (!e || !e.closest('.card.home')) bad.push([x, y]); } return bad; });
       assert.deepEqual(free, [], 'izvēlētā kartīte ir aizsegta');
       const spill = await page.evaluate(() => [...document.querySelectorAll('#bar button,#bar input,#ptools button,.ctl button,#kas,#views')].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1); }).map(e => e.id)); assert.deepEqual(spill, [], 'pogas ārpus ekrāna');
       const small = await page.evaluate(() => [...document.querySelectorAll('#views button,#ptools>button,.ctl button,#q')].filter(e => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 37).map(e => e.id)); assert.deepEqual(small, []);
-      await page.click('#pfit'); const faces = await page.evaluate(inspect); assert.equal(faces.cards, up.size + 1); assert.equal(faces.overlap, 0); await page.click('#pfit');
+      await page.click('#pfit'); const faces = await page.evaluate(inspect); assert.equal(faces.cards, kin.size); assert.equal(faces.overlap, 0); await page.click('#pfit');
 
       // Viss koks: visi, bez pārklāšanās, zelta līnija tikai tiešajai līnijai.
       await page.click('#tb2'); const whole = await page.evaluate(inspect); clean(whole); assert.equal(whole.cards, people.length); assert.ok(whole.relations > 500);
@@ -104,7 +108,7 @@ const clean = r => { for (const k of ['overlap', 'order', 'broken', 'merged', 'o
       await page.locator('#person-relations button').first().click(); assert.notEqual(await page.innerText('#person-title'), home.n); await page.click('#person-show-ancestors'); assert.match(await page.innerText('#kas'), /Atpakaļ pie manis/); clean(await page.evaluate(inspect)); await page.click('#kas button'); assert.equal(await page.evaluate(() => KOKS.state().vp), home.id);
 
       // Atceras cilvēku; cilvēku bez zināmiem vecākiem rāda kopējā kokā.
-      await page.reload(); await page.waitForSelector('.card.home'); assert.ok(!(await page.isVisible('#sakums'))); assert.equal(await page.locator('.card').count(), up.size + 1);
+      await page.reload(); await page.waitForSelector('.card.home'); assert.ok(!(await page.isVisible('#sakums'))); assert.equal(await page.locator('.card').count(), kin.size);
       await page.click('#viewpoint-open'); await page.fill('#vards', loner.n); await page.locator('#vardi button').first().click(); assert.equal(await page.evaluate(() => KOKS.state().mode), 'all'); assert.match(await page.innerText('#kas'), /vēl nav/);
 
       // Zīmētais koks un attēls.
@@ -113,10 +117,10 @@ const clean = r => { for (const k of ['overlap', 'order', 'broken', 'merged', 'o
       await page.click('#more'); const [file] = await Promise.all([page.waitForEvent('download'), page.click('#pexport')]), svg = fs.readFileSync(await file.path(), 'utf8'); assert.equal((svg.match(/<g class="card/g) || []).length, people.length); assert.doesNotMatch(svg, /data-id=|<script|@I\d/);
       assert.ok(await page.evaluate(t => !new DOMParser().parseFromString(t, 'image/svg+xml').querySelector('parsererror'), svg));
 
-      // Senču skats ir pareizs ikvienam.
-      const every = await page.evaluate(src => { const f = eval(src), bad = []; let n = 0; const ids = [...new Set(KOKS.families.flatMap(x => x.kids))]; ids.forEach(id => { KOKS.choose(id, 'mine'); const r = f(); n++; if (r.overlap || r.order || r.broken || r.merged || r.overCard || r.nodes !== r.cards || r.cards !== KOKS.state().up.length + 1) bad.push(r); }); return { n, bad }; }, '(' + inspect + ')');
-      assert.deepEqual(every.bad, [], 'kļūdaini senču skati'); assert.deepEqual(errors, []);
-      console.log(`${name} ${width}×${height}: ${people.length} cilvēki, ${whole.relations} vecāku–bērnu saites, ${every.n} senču skati, 0 pārklājumu, 0 pārtrauktu līniju`);
+      // Personīgais koks ir pareizs ikvienam.
+      const every = await page.evaluate(([src, want]) => { const f = eval(src), bad = []; let n = 0; const ids = [...new Set(KOKS.families.flatMap(x => x.kids.length ? [...x.kids, ...x.parents] : []))]; ids.forEach(id => { KOKS.choose(id, 'mine'); const r = f(); n++; if (r.overlap || r.order || r.lone || r.broken || r.merged || r.overCard || r.nodes !== r.cards || r.cards !== want[id]) bad.push({ ...r, want: want[id] }); }); return { n, bad }; }, ['(' + inspect + ')', Object.fromEntries(people.map(p => [p.id, kinOf(p.id).size]))]);
+      assert.deepEqual(every.bad, [], 'kļūdaini personīgie koki'); assert.deepEqual(errors, []);
+      console.log(`${name} ${width}×${height}: ${people.length} cilvēki, ${whole.relations} vecāku–bērnu saites, ${every.n} personīgie koki, 0 pārklājumu, 0 pārtrauktu līniju`);
       await ctx.close();
     }
   } finally { await browser.close(); srv.close(); }

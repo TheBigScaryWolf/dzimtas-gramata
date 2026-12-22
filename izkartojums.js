@@ -37,15 +37,15 @@ function place(rows,links,w,rounds,gap,near){
  links.forEach(function(l){up[l.c].push(l);down[l.p].push(l)});
  function pull(id,useUp,useDown){
   var s=0,n=0;
-  if(useUp)up[id].forEach(function(l){s+=x[l.p]+l.po-l.co;n++});
-  if(useDown&&down[id].length){var d=0;down[id].forEach(function(l){d+=x[l.c]+l.co-l.po});s+=d;n+=down[id].length}
+  if(useUp)up[id].forEach(function(l){var k=l.k||1;s+=(x[l.p]+l.po-l.co)*k;n+=k});
+  if(useDown)down[id].forEach(function(l){var k=l.k||1;s+=(x[l.c]+l.co-l.po)*k;n+=k});
   return n?{v:s/n,k:n}:{v:x[id],k:.02};
  }
  function sweep(from,to,step,a,b){
   for(var r=from;r!==to;r+=step){var want={};rows[r].forEach(function(id){want[id]=pull(id,a,b)});settle(rows[r],want,w,x,gap)}
  }
- /* near: tuvākās paaudzes stāv cieši kopā, tālākās pielāgojas tām */
- if(near){rows.forEach(function(row){var t=row.reduce(function(s,id){return s+w[id]+gap},-gap),at=-t/2;row.forEach(function(id){x[id]=at;at+=w[id]+gap})});sweep(rows.length-1,-1,-1,false,true)}
+ /* near: izvēlētā cilvēka rinda stāv cieši kopā, senči un pēcnācēji pielāgojas tai */
+ if(near!=null){rows.forEach(function(row){var t=row.reduce(function(s,id){return s+w[id]+gap},-gap),at=-t/2;row.forEach(function(id){x[id]=at;at+=w[id]+gap})});sweep(near-1,-1,-1,false,true);sweep(near+1,rows.length,1,true,false)}
  else{for(k=0;k<6;k++){sweep(rows.length-1,-1,-1,false,true);sweep(0,rows.length,1,true,false)}
  for(k=0;k<(rounds||70);k++){sweep(rows.length-1,-1,-1,true,true);sweep(0,rows.length,1,true,true)}}
  var min=Infinity;Object.keys(x).forEach(function(i){min=Math.min(min,x[i])});
