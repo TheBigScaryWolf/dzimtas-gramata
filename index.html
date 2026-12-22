@@ -2,53 +2,45 @@
 <html lang="lv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Dzimtas koks</title>
 <style>
-:root{--bg:#f3eadb;--ink:#352b1d;--mut:#80735e;--line:#d6c9b0;--acc:#a8763c}
+:root{--bg:#f3eadb;--ink:#2a2216;--ink2:#54482f;--mut:#6a5d46;--acc:#8a5a1e}
 *{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
- font:16px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
- display:flex;align-items:center;justify-content:center;padding:24px}
-.box{width:100%;max-width:360px;text-align:center}
-h1{font-size:30px;letter-spacing:.04em;margin:0 0 6px;font-weight:600}
-.sub{color:var(--mut);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 26px}
-svg.orn{display:block;margin:0 auto 26px}
-form{display:flex;flex-direction:column;gap:11px}
-input{width:100%;padding:13px 14px;background:#faf5ea;color:var(--ink);
- border:1px solid var(--line);border-radius:2px;font:inherit;font-size:16px;text-align:center;
- letter-spacing:.04em;outline:none}
-input:focus{border-color:var(--acc)}
-button{padding:13px;background:#faf5ea;color:#7a5424;border:1px solid var(--acc);
- border-radius:2px;font:inherit;font-size:15px;letter-spacing:.06em;cursor:pointer}
-button:hover{background:#f6edda}
-button[disabled]{opacity:.5;cursor:default}
-.msg{min-height:20px;margin-top:15px;font-size:13px;color:var(--mut)}
-.msg.err{color:#a24b34}
-.bar{height:2px;background:var(--line);margin-top:13px;border-radius:2px;overflow:hidden;display:none}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;display:grid;grid-template-rows:auto 1fr auto;-webkit-text-size-adjust:100%}
+.raksts{height:26px;opacity:.62;background:center/52px 26px repeat-x url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='26' fill='none' stroke='%23a8763c' stroke-width='1.4'%3E%3Cpath d='M13 3 23 13 13 23 3 13Z M13 8.4 17.6 13 13 17.6 8.4 13Z M29 3 39 13 49 3 M29 23 39 13 49 23 M34 13h10 M39 8v10'/%3E%3C/svg%3E")}
+.box{width:min(560px,100%);margin:0 auto;padding:clamp(18px,7vh,78px) 20px 28px}
+svg{display:block;margin-bottom:16px}
+h1{margin:0;font-size:clamp(34px,9vw,52px);line-height:1.06;font-weight:600;letter-spacing:-.012em}
+p{margin:12px 0 22px;color:var(--ink2);max-width:40ch}
+input{width:100%;height:62px;padding:0 20px;border:1.5px solid #a48b60;border-radius:14px;background:#fffdf8;color:var(--ink);font:inherit;font-size:22px;outline:none}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(138,90,30,.17)}
+input::placeholder{color:#857759}
+button{margin-top:12px;height:54px;padding:0 28px;border:0;border-radius:27px;background:#5f4212;color:#fff8e8;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+button[disabled]{opacity:.55;cursor:default}
+.msg{min-height:27px;margin-top:16px;font-size:16px;color:var(--mut)}
+.msg.err{color:#9a3a22}
+.bar{height:4px;background:#dccfb4;margin-top:20px;border-radius:2px;overflow:hidden;display:none}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .18s}
-.foot{margin-top:30px;font-size:12px;color:#9a8d77;line-height:1.7}
 </style>
 </head>
 <body>
-<div class="box">
-  <svg class="orn" width="46" height="46" viewBox="0 0 46 46">
-    <path d="M23 4 L26.2 18.6 L41 15.4 L29.4 23 L41 30.6 L26.2 27.4 L23 42 L19.8 27.4 L5 30.6 L16.6 23 L5 15.4 L19.8 18.6 Z"
-          fill="none" stroke="#a8763c" stroke-width="1.5" stroke-linejoin="round" opacity=".55"/>
-  </svg>
+<div class="raksts" aria-hidden="true"></div>
+<main class="box">
+  <svg width="44" height="44" viewBox="0 0 46 46" aria-hidden="true"><path d="M23 4 L26.2 18.6 L41 15.4 L29.4 23 L41 30.6 L26.2 27.4 L23 42 L19.8 27.4 L5 30.6 L16.6 23 L5 15.4 L19.8 18.6 Z" fill="none" stroke="#a8763c" stroke-width="1.6" stroke-linejoin="round"/></svg>
   <h1>Dzimtas koks</h1>
-  <p class="sub">Privāta ģimenes lapa</p>
+  <p>Privāta ģimenes lapa. Paroli jautā Tomam.</p>
   <form id="f">
-    <input id="pw" type="password" placeholder="parole" autocomplete="current-password"
-           autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="pw" type="password" aria-label="Parole" placeholder="Parole" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button id="go" type="submit">Atvērt koku</button>
   </form>
   <div class="bar" id="bar"><i id="fill"></i></div>
-  <div class="msg" id="msg"></div>
-  <p class="foot">Paroli jautā Tomam.</p>
-</div>
+  <div class="msg" id="msg" role="status"></div>
+</main>
+<div class="raksts" aria-hidden="true"></div>
 <script>
 (function(){
 var f=document.getElementById('f'),pw=document.getElementById('pw'),
@@ -58,325 +50,10 @@ var KEY='dzg-pw',cached=null;
 function say(t,e){msg.textContent=t;msg.className='msg'+(e?' err':'')}
 function prog(p){bar.style.display='block';fill.style.width=(p*100).toFixed(0)+'%'}
 function get(){return new Promise(function(res,rej){var x=new XMLHttpRequest();
- x.open('GET','kniga.enc?v=1797864086');x.responseType='arraybuffer';
+ x.open('GET','kniga.enc?v=d327022fa205');x.responseType='arraybuffer';
  x.onprogress=function(e){if(e.lengthComputable)prog(e.loaded/e.total*.75)};
  x.onload=function(){x.status<400?res(x.response):rej(new Error('net'))};
  x.onerror=function(){rej(new Error('net'))};x.send()})}
-/* The family payload stays encrypted and unchanged. Apply this renderer-only
-   patch in memory; unexpected payload revisions keep their original renderer. */
-function patchPoster(html){
- var replacements=[
-  ["<button id=\"pall\">Atvērt visus</button>",
-   "<button id=\"pall\">Rādīt visu</button><button id=\"pexport\" title=\"SVG nav aizsargāts ar paroli. Glabā to privāti.\">Saglabāt SVG</button>"],
-  ["</head>", "<style id=\"poster-layout-fixes\">#ptools{right:74px;max-width:max-content;flex-wrap:wrap}@media(max-width:600px){#ptools{left:10px;right:68px;gap:4px}#ptools button{height:44px}}</style></head>"],
-  [" var mx=0;G.forEach(function(g){if(vis(g.i))mx=Math.max(mx,X[g.i]+GW(g))});",
-   " var mx=0,minX=0;G.forEach(function(g){if(vis(g.i)){minX=Math.min(minX,X[g.i]);mx=Math.max(mx,X[g.i]+GW(g))}});\n if(minX<0){Object.keys(X).forEach(function(i){X[i]-=minX});mx-=minX}"],
-  ["function cardSvg(c,x,y,isHome,isHit){",
-   " var nameMeasure=document.createElement('canvas').getContext('2d');\n function cardSvg(c,x,y,isHome,isHit,exporting){\n  var nameStyle='';"],
-  [" var s='<g class=\"card'+(isHome?' home':'')+(isHit?' cur':'')+(hit?' hl':'')+'\" data-id=\"'+esc(c.id)+'\">';",
-   "  if(nameMeasure){nameMeasure.font='600 '+fs+'px '+getComputedStyle(svg).fontFamily;if(nameMeasure.measureText(c.n).width>CW-16)nameStyle=' textLength=\"'+(CW-16)+'\" lengthAdjust=\"spacingAndGlyphs\"'}\n  var s='<g class=\"card'+(isHome?' home':'')+(!exporting&&isHit?' cur':'')+(!exporting&&hit?' hl':'')+'\"'+(exporting?'':' data-id=\"'+esc(c.id)+'\"')+'>';"],
-  ["font-size=\"'+fs+'\">'+nm", "font-size=\"'+fs+'\"'+nameStyle+'>'+nm"],
-  ["function render(){\n var L=layout(),cards=[],lines=[],rows=[];",
-   " function buildPoster(exporting){\n var L=layout(),cards=[],lines=[],rows=[];"],
-  ["+(rowY[r]-30)+'\"/>')}", "+(rowY[r]-30)+'\"/>');\n  if(exporting)rows.push('<text x=\"24\" y=\"'+(rowY[r]-10)+'\" class=\"gen\">'+(r+1)+'. paaudze</text>')}"],
-  ["curHit>=0&&hits[curHit]===g.i));", "curHit>=0&&hits[curHit]===g.i,exporting));"],
-  ["u.sp.id===UNITS.homeId,false));", "u.sp.id===UNITS.homeId,false,exporting));"],
-  ["  if(kids[g.i].length){", "  if(!exporting&&kids[g.i].length){"],
-  [" gutter();mmDraw();\n svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);\n svg.setAttribute('width',L.w);svg.setAttribute('height',L.h);\n svg.innerHTML='<g>'+rows.join('')+'</g><g>'+lines.join('')+'</g>'+cards.join('');",
-   " return {w:L.w,h:L.h,markup:'<g>'+rows.join('')+'</g><g>'+lines.join('')+'</g>'+cards.join('')};\n }\n function render(){\n var L=buildPoster(false);gutter();mmDraw();\n svg.setAttribute('viewBox','0 0 '+L.w+' '+L.h);\n svg.setAttribute('width',L.w);svg.setAttribute('height',L.h);svg.innerHTML=L.markup;"],
-  ["document.getElementById('pall').onclick=function(){col={};render();goHome()};",
-   " document.getElementById('pall').onclick=function(){col={};render();pfit()};\n document.getElementById('pexport').onclick=downloadPoster;"]
- ];
- // Some payload source lines have optional indentation, but every code marker
- // must resolve exactly once before swapping in a changed renderer.
- var output=html;
- for(var i=0;i<replacements.length;i++){
-  var find=replacements[i][0], next=replacements[i][1], pos=output.indexOf(find);
-  if(pos<0||output.indexOf(find,pos+find.length)!==-1)return html;
-  output=output.slice(0,pos)+next+output.slice(pos+find.length);
- }
- var point="/* pan + zoom */", pos=output.indexOf(point);
- if(pos<0||output.indexOf(point,pos+point.length)!==-1)return html;
- var exportCode=[
-   " function downloadPoster(){",
-   "  var previous=col, L;",
-   "  try{col={};L=buildPoster(true)}finally{col=previous;layout()}",
-   "  var css='text{font-family:Georgia,serif}.cn{fill:#241d12;font-weight:600}.cy{fill:#5d5039;font-size:10.6px}.gen{fill:#5d5039;font-size:13px}.grow{stroke:#c9b795;stroke-width:1}.cbg{fill:#fdfaf3;stroke:#b09a74;stroke-width:1.2}.home .cbg{fill:#fbf0d6;stroke:#8a5a1e;stroke-width:2.2}.marr{fill:none;stroke:#8a5a1e;stroke-width:1.8}.marr.arc{stroke-width:1.5}.mdot{fill:#8a5a1e}.drop{fill:none;stroke:#8d7a57;stroke-width:1.6}.drop2{stroke:#8a5a1e}.drop2.tie{stroke-dasharray:3 3;opacity:.75}.plink2{fill:none;stroke:#7c86a8;stroke-width:1.5;stroke-dasharray:6 4}';",
-   "  var doc='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"'+L.w+'\" height=\"'+L.h+'\" viewBox=\"0 0 '+L.w+' '+L.h+'\"><title>Paaudžu plakāts</title><style>'+css+'</style><rect width=\"100%\" height=\"100%\" fill=\"#f3eadb\"/><text x=\"24\" y=\"29\" font-size=\"22\" fill=\"#352b1d\">Paaudžu plakāts</text>'+L.markup+'</svg>';",
-   "  var url=URL.createObjectURL(new Blob([doc],{type:'image/svg+xml;charset=utf-8'}));",
-   "  var link=document.createElement('a');link.href=url;link.download='dzimtas-paaudzu-plakats.svg';link.hidden=true;",
-   "  document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);",
-   " }",
-   ""
- ].join('\n');
- return output.slice(0,pos)+exportCode+output.slice(pos);
-}
-
-/* Navigation is applied only to the compatible, already patched poster. */
-function patchPosterNavigation(html){
- var changes=[
-  ["var G=UNITS.g, MAXG=UNITS.maxg, HOME=UNITS.home, HOMESLOT=UNITS.homeSlot;","function displayRows(groups){\n var rows=new Map(),edges=new Map(),degree=new Map();\n groups.forEach(function(g){rows.set(g.i,g.gen);edges.set(g.i,new Set());degree.set(g.i,0)});\n groups.forEach(function(g){g.u.forEach(function(u){u.k.forEach(function(k){\n  if(!rows.has(k.g)||edges.get(g.i).has(k.g))return;\n  edges.get(g.i).add(k.g);degree.set(k.g,degree.get(k.g)+1);\n })})});\n var queue=groups.filter(function(g){return degree.get(g.i)===0}).map(function(g){return g.i});\n for(var i=0;i<queue.length;i++){\n  var parent=queue[i];\n  edges.get(parent).forEach(function(child){\n   rows.set(child,Math.max(rows.get(child),rows.get(parent)+1));\n   var count=degree.get(child)-1;degree.set(child,count);if(count===0)queue.push(child);\n  });\n }\n // A cyclic data revision is a research problem. Preserve its original layout.\n if(queue.length!==groups.length)return groups;\n return groups.map(function(g){return Object.assign({},g,{gen:rows.get(g.i)})});\n}\nvar G=displayRows(UNITS.g), MAXG=G.reduce(function(n,g){return Math.max(n,g.gen)},0), HOME=UNITS.home, HOMESLOT=UNITS.homeSlot;"],
-  ['<button id="pexport"', '<select id="pgen" aria-label="Pāriet uz paaudzi"><option value="">Paaudze</option></select><button id="pexport"'],
-  ['<input id="q" type="search"', '<input id="q" aria-label="Meklēt radinieku" type="search"'],
-  ['<div id="hits"></div>', '<div id="hits" role="status" aria-live="polite"></div>'],
-  ['</head>', '<style>#pgen{height:38px;max-width:100%;border:1px solid #b9a888;border-radius:19px;background:#fbf7ef;color:#4d3f27;padding:0 10px;font:inherit;font-size:12px}.card.cur .cbg{fill:#fbdcc2;stroke:#9c3a0a;stroke-width:2.6}@media(max-width:600px){#pgen{height:44px}}</style></head>'],
-  ["curHit>=0&&hits[curHit]===g.i,exporting));", "isActive(g.c),exporting));"],
-  ["u.sp.id===UNITS.homeId,false,exporting));", "u.sp.id===UNITS.homeId,isActive(u.sp),exporting));"],
-  ["function centreOn(i,sc){var g=pgeo();if(sc)ps=pcl(sc);", "function centreOn(i,sc,slot){var g=pgeo();if(sc)ps=pcl(sc);"],
-  ["(PADL+X[i]+GW(byId[i])/2)*ps", "(slot==null?PADL+X[i]+GW(byId[i])/2:cx(i,slot)+CW/2)*ps"],
-  [" col[HOME]=false;render();centreOn(HOME,pw.clientWidth<860?0.68:0.92)}", "  col[HOME]=false;render();centreOn(HOME,pw.clientWidth<860?0.68:0.92,HOMESLOT)}"],
-  [" mv.style.left=Math.max(0,vx)+'px'; mv.style.top=Math.max(0,vy)+'px';\n mv.style.width=Math.min(PW*mscale,vw)+'px'; mv.style.height=Math.min(PH*mscale,vh)+'px';",
-   "  var lx=Math.max(0,Math.min(PW*mscale,vx)),ly=Math.max(0,Math.min(PH*mscale,vy));\n mv.style.left=lx+'px';mv.style.top=ly+'px';\n mv.style.width=Math.max(0,Math.min(PW*mscale,vx+vw)-lx)+'px';mv.style.height=Math.max(0,Math.min(PH*mscale,vy+vh)-ly)+'px';"]
- ];
- var output=html;
- for(var i=0;i<changes.length;i++){
-  var find=changes[i][0],pos=output.indexOf(find);
-  if(pos<0||output.indexOf(find,pos+find.length)!==-1)return html;
-  output=output.slice(0,pos)+changes[i][1]+output.slice(pos+find.length);
- }
- var start="/* search */", end="window.POSTER={", a=output.indexOf(start),b=output.indexOf(end);
- if(a<0||b<=a||output.indexOf(start,a+start.length)!==-1||output.indexOf(end,b+end.length)!==-1)return html;
- var code=[
- "/* Find individual cards, not the family group that contains them. */",
- "var qel=document.getElementById('q'),hitsEl=document.getElementById('hits'),nav=document.getElementById('snav'),beforeSearch=null;",
- "function isActive(p){return curHit>=0&&hits[curHit]&&hits[curHit].person.id===p.id}",
- "function resetSearch(restore){",
- "  qel.value='';hiQ='';curHit=-1;hits=[];hitsEl.textContent='';nav.classList.remove('on');",
- "  if(beforeSearch){",
- "   col=beforeSearch.col;",
- "   if(restore){ps=beforeSearch.ps;px=beforeSearch.px;py=beforeSearch.py}",
- "   beforeSearch=null;",
- "  }",
- "  if(restore){render();apply()}",
- "}",
- "function showHit(){",
- " if(!hits.length)return;",
- " var hit=hits[curHit];col=Object.assign({},beforeSearch.col);",
- " var parent=prim[hit.group];while(parent>=0){col[parent]=false;parent=prim[parent]}",
- " render();centreOn(hit.group,Math.max(ps,0.95),hit.slot);",
- " hitsEl.textContent=(curHit+1)+' / '+hits.length;",
- "}",
- "function doSearch(){",
- " var query=fold(qel.value.trim());",
- " if(query.length<2){if(beforeSearch){var value=qel.value;resetSearch(true);qel.value=value}return}",
- " if(!beforeSearch)beforeSearch={col:Object.assign({},col),ps:ps,px:px,py:py};",
- " hiQ=query;curHit=-1;hits=[];",
- " G.forEach(function(g){",
- "  var slot=0;",
- "  function add(p){if(fold(p.n).indexOf(query)>-1)hits.push({person:p,group:g.i,slot:slot,gen:g.gen})}",
- "  add(g.c);g.u.forEach(function(u){if(u.sp){slot++;add(u.sp)}});",
- " });",
- " hits.sort(function(a,b){return Number(fold(b.person.n)===query)-Number(fold(a.person.n)===query)||a.gen-b.gen||a.group-b.group||a.slot-b.slot});",
- " if(!hits.length){col=Object.assign({},beforeSearch.col);ps=beforeSearch.ps;px=beforeSearch.px;py=beforeSearch.py;render();apply();hitsEl.textContent='Nav atrasts';nav.classList.remove('on');return}",
- " nav.classList.toggle('on',hits.length>1);curHit=0;showHit();",
- "}",
- "function stepResult(n){if(hits.length){curHit=(curHit+n+hits.length)%hits.length;showHit()}}",
- "qel.addEventListener('input',doSearch);",
- "qel.addEventListener('search',function(){if(!qel.value&&beforeSearch)resetSearch(true)});",
- "qel.addEventListener('keydown',function(e){",
- " if(e.key==='Escape'){e.preventDefault();resetSearch(true)}",
- " if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();stepResult(e.shiftKey||e.key==='ArrowUp'?-1:1)}",
- "});",
- "document.getElementById('snext').onclick=function(){stepResult(1)};",
- "document.getElementById('sprev').onclick=function(){stepResult(-1)};",
- "var gen=document.getElementById('pgen');",
- "ROWS.forEach(function(row,i){if(row.length){var option=document.createElement('option');option.value=i;option.textContent=(i+1)+'. paaudze';gen.appendChild(option)}});",
- "gen.onchange=function(){",
- " if(this.value==='')return;",
- " var row=ROWS[+this.value];this.value='';if(!row||!row.length)return;",
- " var at=(pw.clientWidth/2-px)/ps;",
- " resetSearch(false);col={};render();",
- " var nearest=row.reduce(function(a,b){",
- "  function distance(i){return Math.abs(PADL+X[i]+GW(byId[i])/2-at)}",
- "  return distance(a)<=distance(b)?a:b;",
- " });",
- " centreOn(nearest,Math.max(ps,0.75));",
- "};",
- ""
- ].join('\n');
- return output.slice(0,a)+code+output.slice(b);
-}
-
-function patchFamilyCards(html){
- var changes=[["</head>", "<style>#person-card{border:1px solid #aa9570;background:#fbf6ea;color:#352b1d;border-radius:12px;width:min(620px,calc(100% - 24px));max-height:85dvh;padding:20px;box-shadow:0 12px 50px #33261145;overscroll-behavior:contain}\n#person-card::backdrop{background:#2920168c}.pc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.pc-head h2{margin:0;font-size:clamp(23px,6vw,32px);line-height:1.15}.pc-head p{margin:5px 0}.pc-head button,#person-card .pc-links button{min-height:44px;background:#fff9ed;color:#352b1d;border:1px solid #a48b60;border-radius:8px;font:inherit;cursor:pointer}.pc-head button{min-width:44px;font-size:24px}.pc-links button{margin:0 5px 6px 0;padding:4px 10px}.pc-links h3,#person-card>h3{margin:14px 0 5px}#person-notes p{white-space:pre-line;margin:8px 0}#person-archive-status:empty{display:none}#person-photos:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px}#person-photos figure{margin:0}#person-photos img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;background:#ebe0ca;border-radius:5px}#person-photos figcaption{font-size:13px;margin-top:3px}\n#psvg .card[role=button],#koks #l>text[role=button]{cursor:pointer}\n#psvg .card:focus-visible .cbg{stroke:#70430b;stroke-width:3}#koks #l>text:focus-visible{outline:2px solid #70430b}\n@media(max-width:600px){#person-card{padding:14px;width:calc(100% - 20px)}}</style></head>"], ["<script>\nvar UNITS", "<dialog id=\"person-card\" aria-labelledby=\"person-title\"><div class=\"pc-head\"><div><h2 id=\"person-title\" tabindex=\"-1\"></h2><p id=\"person-years\"></p></div><button id=\"person-close\" type=\"button\" aria-label=\"Aizvērt kartīti\" autofocus>×</button></div><p id=\"person-archive-status\"></p><div id=\"person-photos\" hidden></div><h3>Arhīva piezīmes</h3><div id=\"person-notes\"></div><div id=\"person-relations\"></div></dialog><script>\nvar UNITS"], ["POSTER.start();", "POSTER.start();\n(function(){\n var byId=new Map(), peopleByName=new Map(), parents=new Map(), partners=new Map(), children=new Map();\n var dialog=document.getElementById('person-card'), title=document.getElementById('person-title');\n var notes=document.getElementById('person-notes'), photoList=document.getElementById('person-photos'), relations=document.getElementById('person-relations');\n var dataStatus=document.getElementById('person-archive-status');\n var archive={people:{},labels:{}};\n try{var source=document.getElementById('person-card-archive');if(source)archive=JSON.parse(source.textContent)}catch(e){}\n var norms=function(s){return String(s||'').normalize('NFC').trim().replace(/\\s+/g,' ').toLocaleLowerCase('lv')};\n var own=function(obj,k){return obj&&Object.prototype.hasOwnProperty.call(obj,k)?obj[k]:null};\n function insert(map,a,b){if(!a||!b||a===b)return;if(!map.has(a))map.set(a,new Set());map.get(a).add(b)}\n function add(p){\n   if(!p||byId.has(p.id))return;byId.set(p.id,p);\n   var key=norms(p.n), list=peopleByName.get(key)||[];list.push(p);peopleByName.set(key,list);\n }\n UNITS.g.forEach(function(g){add(g.c);g.u.forEach(function(u){add(u.sp)})});\n UNITS.g.forEach(function(g){g.u.forEach(function(u){\n   var partner=u.sp&&u.sp.id;\n   insert(partners,g.c.id,partner);insert(partners,partner,g.c.id);\n   u.k.forEach(function(k){insert(children,g.c.id,k.id);insert(parents,k.id,g.c.id);insert(children,partner,k.id);insert(parents,k.id,partner)});\n })});\n const el=function(tag,text){var n=document.createElement(tag);if(text)n.textContent=text;return n};\n function section(label, ids){\n   if(!ids||!ids.size)return;\n   var options=el('div');options.className='pc-links';options.append(el('h3',label));\n   ids.forEach(function(id){\n     var p=byId.get(id);if(!p)return;\n     var b=el('button',p.n||'Vārds nav norādīts');b.type='button';\n     b.onclick=function(){showPerson(p,false);dialog.scrollTop=0;title.focus()};options.append(b);\n   });\n   if(options.children.length>1)relations.append(options);\n }\n function showPerson(p,fromDrawn){\n   title.textContent=p.n||'Vārds nav norādīts';\n   document.getElementById('person-years').textContent=p.y ? (String(p.y).startsWith('*')?'Dzimšanas gads: '+String(p.y).slice(1):p.y) : '';\n   var card=(p.id&&own(archive.people,p.id))||(p.labelKey&&own(archive.labels,p.labelKey));\n   notes.replaceChildren();photoList.replaceChildren();relations.replaceChildren();\n   var entries=card&&Array.isArray(card.notes)?card.notes:[];\n   entries.forEach(function(note){if(typeof note==='string'&&note.trim())notes.append(el('p',note))});\n   if(!notes.children.length)notes.append(el('p','Arhīva piezīme šajā kartītē vēl nav pievienota.'));\n   var photos=card&&Array.isArray(card.photos)?card.photos:[];\n   photos.forEach(function(photo){\n     if(!photo||typeof photo.src!=='string'||!/^data:image\\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo.src))return;\n     var figure=el('figure'),img=el('img');img.src=photo.src;img.alt=photo.caption||title.textContent;img.loading='lazy';\n     figure.append(img);if(photo.caption)figure.append(el('figcaption',photo.caption));photoList.append(figure);\n   });\n   photoList.hidden=!photoList.children.length;\n   dataStatus.textContent=fromDrawn&&!p.id?'Šo etiķeti nevarēja droši sasaistīt ar pilnā koka ierakstu.':'';\n   section('Vecāki kokā',parents.get(p.id));section('Partneri kokā',partners.get(p.id));section('Bērni kokā',children.get(p.id));\n   if(!dialog.open)dialog.showModal();\n }\n var labelPairs=new WeakMap();\n var labelRows=document.querySelectorAll('#koks #l > text');\n labelRows.forEach(function(node,index){\n   var name=String(node.firstChild&&node.firstChild.nodeValue||'').trim();\n   var tspan=node.querySelector('tspan'), y=tspan?tspan.textContent.trim():'';\n   var key=norms(name), candidates=peopleByName.get(key)||[];\n   var match=candidates.filter(function(p){return y&&p.y===y});\n   var person=candidates.length===1?candidates[0]:match.length===1?match[0]:null;\n   labelPairs.set(node,Object.assign({},person||{},{n:name,y:y||(person&&person.y)||'',labelKey:String(index)}));\n   node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label',name||'Vārds nav norādīts');\n });\n function bind(surface,selector,get,drawn){\n   var start=null,dragged=false;\n   surface.addEventListener('pointerdown',function(e){\n     start={x:e.clientX,y:e.clientY,id:e.pointerId};dragged=false;\n   },true);\n   surface.addEventListener('pointermove',function(e){\n     if(start&&start.id===e.pointerId&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)dragged=true;\n   },true);\n   surface.addEventListener('pointercancel',function(){dragged=true;start=null},true);\n   surface.addEventListener('pointerup',function(){start=null},true);\n   function open(e){\n     var node=e.target.closest(selector);if(!node)return;\n     if(e.type==='click'&&e.detail!==0&&dragged){e.stopImmediatePropagation();return}\n     if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;\n     var person=get(node);if(!person)return;\n     e.preventDefault();e.stopImmediatePropagation();showPerson(person,drawn);\n   }\n   surface.addEventListener('click',open,true);surface.addEventListener('keydown',open,true);\n }\n bind(document.getElementById('pwrap'),'.card[data-id]',function(n){return byId.get(n.dataset.id)},false);\n bind(document.getElementById('wrap'),'#l > text',function(n){return labelPairs.get(n)},true);\n document.getElementById('person-close').onclick=function(){dialog.close()};\n dialog.addEventListener('click',function(e){\n   if(e.target!==dialog)return;var r=dialog.getBoundingClientRect();\n   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();\n });\n})();\n"], ["data-id=\"'+esc(c.id)+'\"", "role=\"button\" tabindex=\"0\" aria-label=\"'+esc(c.n).replace(/\"/g,'&quot;')+'\" data-id=\"'+esc(c.id)+'\""], ["try{pw.setPointerCapture(e.pointerId)}catch(_){}", "if(!e.target.closest('.card'))try{pw.setPointerCapture(e.pointerId)}catch(_){}"], ["function(e){try{wr.setPointerCapture(e.pointerId)}catch(_){}", "function(e){if(!e.target.closest('#l > text'))try{wr.setPointerCapture(e.pointerId)}catch(_){}"], ["pw.addEventListener('pointerup',function(e){var t=", "pw.addEventListener('pointerup',function(e){if(e.target.closest('.card'))return;var t="], ["wr.addEventListener('pointerup',function(e){var t=", "wr.addEventListener('pointerup',function(e){if(e.target.closest('#l > text'))return;var t="]];
- for(var i=0;i<changes.length;i++){
-  var find=changes[i][0],pos=html.indexOf(find);
-  if(pos<0||html.indexOf(find,pos+find.length)!==-1)return null;
-  html=html.slice(0,pos)+changes[i][1]+html.slice(pos+find.length);
- }
- return html;
-}
-
-// Single-parent display corrections are encrypted with the existing book password.
-function readRecordedParentLayout(password){
- var encoded="vKYRSrh9wTZ17wEELUvBDYbELbFdktSlF8sOkXSz/JnCphLmLlvuWbQ6y++MBcalB+xqm6gmwwj3pRoyJYdUAoXmjuBNCNYlvQRU7Q0LAcAzUtKSJ0pD6knFS0g9NYVL6k4X9qo1ImX19p8quZx6KQSV+Pxjog9t3HaZQizmkpgt1CPy9e+gL0p7t4lS4cVvA6uGi7MZQnht/xNVK9NPdSO501SOzEnL6U84Wwl/D36OfEWBxjenFiyebBsrcLEJ2SIy2B79HMl27zcpGGcUbXgC8UsdlTwrpm0WK/hagZPYWcjq3TX7IZOso+pjbpfT6AgnHN9+o2ypyvlscphid23TmXulZDPYvUGlNM9dl6EjistGoiZv97zgZHFzpWYBV29zEpsD9U+hDTrFTjG/BWFEFoKnsXUwFtJBvE7JzkcSd0WwJIalO0kuy0+JcpTjlwMd+6HfKwLFUkzLCeMLyO0JTE5E9BVkGOyG2YJ+qeSJ+M1T3VhCdkCZHJwEg8WkzPA=";
- return readEncryptedInlineList(password,encoded);
-}
-function readEncryptedInlineList(password,encoded){
- var bytes=Uint8Array.from(atob(encoded),function(ch){return ch.charCodeAt(0)});
- return crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
- .then(function(base){return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])})
- .then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))})
- .then(function(raw){return JSON.parse(new TextDecoder().decode(raw))})
- .catch(function(){return []});
-}
-function patchRecordedParentLayout(html,links){
- if(!Array.isArray(links)||!links.length)return html;
- var original=html;
- var replacements=[["var G=displayRows(UNITS.g), MAXG=","attachRecordedParentLinks();\nvar G=displayRows(UNITS.g), MAXG="],[" var queue=groups.filter("," groups.forEach(function(g){(g.singleParentLinks||[]).forEach(function(k){\n  if(!rows.has(k.g)||edges.get(g.i).has(k.g))return;\n  edges.get(g.i).add(k.g);degree.set(k.g,degree.get(k.g)+1);\n })});\n var queue=groups.filter("],["  // spouse's own parents (secondary link)","  (g.singleParentLinks||[]).forEach(function(k){\n   if(col[g.i]||!vis(k.g))return;\n   var from=cx(g.i,k.parentSlot)+CW/2,target=cx(k.g,k.s)+CW/2,endY=rowY[byId[k.g].gen];\n   var mid=Math.min(endY-10,y+CH+(endY-y-CH)*0.43);\n   lines.push('<path class=\"drop single-parent\" d=\"M'+from+','+(y+CH)+' V'+mid+' H'+target+' V'+endY+'\"/>');\n  });\n  // spouse's own parents (secondary link)"],[" const el=function(tag,text)"," UNITS.g.forEach(function(g){(g.singleParentLinks||[]).forEach(function(k){\n  insert(parents,k.id,k.parentId);insert(children,k.parentId,k.id);\n })});\n const el=function(tag,text)"]];
- for(var i=0;i<replacements.length;i++){
-  var find=replacements[i][0],pos=html.indexOf(find);
-  if(pos<0||html.indexOf(find,pos+find.length)!==-1)return original;
-  html=html.slice(0,pos)+replacements[i][1]+html.slice(pos+find.length);
- }
- var marker="function displayRows(groups){";
- if(html.split(marker).length!==2||html.split('<script>\nvar UNITS').length!==2)return original;
- html=html.replace(marker,"function attachRecordedParentLinks(){\n var data=document.getElementById('recorded-parent-layout');\n var links=data?JSON.parse(data.textContent):[];\n var places=new Map();\n UNITS.g.forEach(function(g){\n  places.set(g.c.id,{g:g,s:0});var s=0;\n  g.u.forEach(function(u){if(u.sp)places.set(u.sp.id,{g:g,s:++s})});\n });\n links.forEach(function(link){\n  var parent=places.get(link.parent),child=places.get(link.child);\n  if(!parent||!child||parent.g.i===child.g.i||child.s!==0||child.g.c.pg!==parent.g.i)return;\n  var already=UNITS.g.some(function(g){return g.u.some(function(u){return u.k.some(function(k){return k.id===link.child})})});\n  if(already)return;\n  var list=parent.g.singleParentLinks||(parent.g.singleParentLinks=[]);\n  if(!list.some(function(k){return k.id===link.child}))list.push({g:child.g.i,s:child.s,id:link.child,parentId:link.parent,parentSlot:parent.s});\n });\n}\n"+marker);
- return html.replace('<script>\nvar UNITS','<script type="application/json" id="recorded-parent-layout">'+JSON.stringify(links).replace(/</g,'\\u003c')+'</'+'script><script>\nvar UNITS');
-}
-
-function readFamilyCardMedia(password){
- return fetch('card-media.enc?v=f056d68629247fa8').then(function(r){if(!r.ok)throw Error('media unavailable');return r.arrayBuffer()})
- .then(function(raw){
-  var bytes=new Uint8Array(raw);
-  if(String.fromCharCode.apply(null,bytes.slice(0,4))!=='DZG1')throw Error('media format');
-  return crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
-   .then(function(base){return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.slice(4,20),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])})
-   .then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(20,32)},key,bytes.slice(32))});
- }).then(function(plain){return JSON.parse(new TextDecoder().decode(plain))}).catch(function(){return []});
-}
-function patchPrivateCardMedia(html,entries){
- if(!Array.isArray(entries)||!entries.length)return html;
- var marker='<script>\nvar UNITS', target=' var norms=function(s){';
- if(html.split(marker).length!==2||html.split(target).length!==2)return html;
- var combine=" try{\n   var addMedia=JSON.parse(document.getElementById('person-card-media').textContent);\n   if(!archive.people)archive.people={};\n   addMedia.forEach(function(record){\n    if(!/^@I\\d{19}@$/.test(record.id)||!Array.isArray(record.photos))return;\n    if(!Object.prototype.hasOwnProperty.call(archive.people,record.id))archive.people[record.id]={notes:[],photos:[]};\n    var card=archive.people[record.id];\n    if(!Array.isArray(card.photos))card.photos=[];\n    record.photos.forEach(function(f){\n     if(f&&typeof f.src==='string'&&!card.photos.some(function(old){return old.src===f.src}))card.photos.push(f);\n    });\n   });\n }catch(e){}\n";
- return html.replace(target,combine+target).replace(marker,'<script type="application/json" id="person-card-media">'+JSON.stringify(entries).replace(/</g,'\\u003c')+'</'+'script>'+marker);
-}
-
-function patchParentNavigation(html){
- var original=html,replacements=[["</head>","<style>#psvg .parent-focus{stroke:#85501a;stroke-width:3}#person-show-parents{min-height:44px;background:#fff9ed;color:#352b1d;border:1px solid #a48b60;border-radius:8px;font:inherit;padding:5px 12px;cursor:pointer;margin:8px 0}</style></head>"],["<div id=\"person-relations\"></div></dialog>","<div id=\"person-relations\"></div><button id=\"person-show-parents\" type=\"button\" hidden>Rādīt vecākus plakātā</button></dialog>"],["var X={},cur=0,PW=1000,PH=1000;","var inspectId=null,homeParentFocus=new Set();\nfunction recordedParentsOf(id){\n var result=[];\n G.forEach(function(g){\n  var spouseSlot=0;\n  g.u.forEach(function(u){\n   var s=u.sp?++spouseSlot:0;\n   if(u.k.some(function(k){return k.id===id})){\n    result.push({g:g.i,s:0,id:g.c.id});\n    if(u.sp)result.push({g:g.i,s:s,id:u.sp.id});\n   }\n  });\n  (g.singleParentLinks||[]).forEach(function(k){if(k.id===id)result.push({g:g.i,s:k.parentSlot,id:k.parentId})});\n });\n return result;\n}\nfunction revealLineage(i){\n var seen=new Set();\n while(i>=0&&byId[i]&&!seen.has(i)){seen.add(i);col[i]=false;i=prim[i]}\n}\nfunction revealDirectParents(id,depth){\n if(!depth)return;\n recordedParentsOf(id).forEach(function(p){revealLineage(p.g);revealDirectParents(p.id,depth-1)});\n}\nfunction focusParentLine(id){\n return inspectId===id||(curHit>=0&&hits[curHit]&&hits[curHit].person.id===id)||(curHit<0&&inspectId===null&&homeParentFocus.has(id));\n}\nfunction inspectParentLine(id){\n var target=null;\n G.some(function(g){\n  if(g.c.id===id){target={g:g.i,s:0};return true}\n  var n=0;\n  return g.u.some(function(u){if(!u.sp)return false;n++;if(u.sp.id!==id)return false;target={g:g.i,s:n};return true});\n });\n var people=recordedParentsOf(id);\n if(!target||!people.length)return;\n resetSearch(false);inspectId=id;\n revealLineage(target.g);revealDirectParents(id,1);render();\n var coords=people.concat([target]).map(function(p){return{x:cx(p.g,p.s),y:rowY[byId[p.g].gen]}});\n var left=Math.min.apply(null,coords.map(function(v){return v.x}));\n var right=Math.max.apply(null,coords.map(function(v){return v.x}))+CW;\n var top=Math.min.apply(null,coords.map(function(v){return v.y}));\n var bottom=Math.max.apply(null,coords.map(function(v){return v.y}))+CH;\n var g=pgeo(),pad=pw.clientWidth<600?55:140;\n ps=pcl(Math.min(1.25,Math.max(120,g[0]-pad)/(right-left+26),Math.max(100,g[1]-145)/(bottom-top+26)));\n px=g[0]/2-(left+right)*ps/2;py=g[1]/2-(top+bottom)*ps/2;apply();\n}\nvar X={},cur=0,PW=1000,PH=1000;"],["var ks=u.k.filter(function(k){return vis(k.g)&&!col[g.i]});","var ks=u.k.filter(function(k){return vis(k.g)&&!col[g.i]});\n  var highlighted=!exporting&&ks.some(function(k){return focusParentLine(k.id)});"],["'<path class=\"drop'+(arcY!=null?' drop2':'')+'\" d=\"M'+from","'<path class=\"drop'+(arcY!=null?' drop2':'')+(highlighted?' parent-focus':'')+'\" d=\"M'+from"],["'<path class=\"drop\" d=\"M'+lo","'<path class=\"drop'+(highlighted?' parent-focus':'')+'\" d=\"M'+lo"],["'<path class=\"drop\" d=\"M'+kx","'<path class=\"drop'+(!exporting&&focusParentLine(k.id)?' parent-focus':'')+'\"'+(exporting?'':' data-line-child=\"'+esc(k.id)+'\"')+' d=\"M'+kx"],["var p=byId[pg], py2=rowY[p.gen]+CH","var p=byId[pg];\n   if(p.u.some(function(union){return union.k.some(function(k){return k.id===u.sp.id})}))return;\n   var py2=rowY[p.gen]+CH"],["if(HOME<0){pfit();return}","if(HOME<0){pfit();return}\n  inspectId=null;\n  var homeId=UNITS.homeId;\n  homeParentFocus=new Set(recordedParentsOf(homeId).map(function(p){return p.id}));\n  revealDirectParents(homeId,2);"],["var hit=hits[curHit];col=Object.assign({},beforeSearch.col);","var hit=hits[curHit];col=Object.assign({},beforeSearch.col);inspectId=null;\n revealDirectParents(hit.person.id,1);"],["window.POSTER={render:render,start:function(){render();goHome()}};","window.POSTER={render:render,start:function(){render();goHome()},showParents:inspectParentLine};"],["if(!dialog.open)dialog.showModal();","var showParents=document.getElementById('person-show-parents');\n   showParents.hidden=!(p.id&&parents.has(p.id)&&parents.get(p.id).size);\n   showParents.onclick=function(){\n    if(showParents.hidden)return;\n    dialog.close();document.getElementById('tb2').click();window.POSTER.showParents(p.id);\n   };\n   if(!dialog.open)dialog.showModal();"]];
- for(var i=0;i<replacements.length;i++){
-  var find=replacements[i][0],pos=html.indexOf(find);
-  if(pos<0||html.indexOf(find,pos+find.length)!==-1)return original;
-  html=html.slice(0,pos)+replacements[i][1]+html.slice(pos+find.length);
- }
- return html;
-}
-
-function patchReaderViewpoint(html){
- var original=html,replacements=[["</head>","<style>#viewpoint-open{max-width:min(212px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#viewpoint-dialog{border:1px solid #aa9570;background:#fbf6ea;color:#352b1d;border-radius:12px;width:min(560px,calc(100% - 24px));max-height:85dvh;padding:18px;box-shadow:0 12px 50px #33261145;overscroll-behavior:contain}#viewpoint-dialog::backdrop{background:#2920168c}#viewpoint-dialog label{display:block;margin-top:12px}#viewpoint-query{width:100%;margin-top:5px;height:44px;background:#fff9ed;color:#352b1d;border:1px solid #a48b60;padding:0 10px;border-radius:7px;font:inherit;font-size:16px}#viewpoint-results{display:grid;gap:6px;max-height:min(47dvh,350px);overflow:auto}#viewpoint-results button,#viewpoint-reset,#person-use-viewpoint{min-height:44px;background:#fff9ed;color:#352b1d;border:1px solid #a48b60;border-radius:8px;font:inherit;padding:5px 12px;cursor:pointer;margin:4px 0;text-align:left}#viewpoint-results button[aria-current=true]{border:2px solid #85501a;background:#f0dfc1}#viewpoint-results small{display:block;color:#624e35}#viewpoint-reset{margin-top:8px}@media(max-width:600px){#viewpoint-open{max-width:164px}}</style></head>"],["<button id=\"phome\">Pie manis</button>","<button id=\"phome\">Pie manis</button><button id=\"viewpoint-open\" type=\"button\">Mainīt skatpunktu</button>"],["<button id=\"person-show-parents\" type=\"button\" hidden>Rādīt vecākus plakātā</button></dialog>","<button id=\"person-show-parents\" type=\"button\" hidden>Rādīt vecākus plakātā</button><button id=\"person-use-viewpoint\" type=\"button\" hidden>Skatīt koku no šī cilvēka</button></dialog><dialog id=\"viewpoint-dialog\" aria-labelledby=\"viewpoint-title\"><div class=\"pc-head\"><div><h2 id=\"viewpoint-title\">Izvēlies skatpunktu</h2><p>Atrodi sevi vai citu cilvēku dzimtā.</p></div><button id=\"viewpoint-close\" type=\"button\" aria-label=\"Aizvērt\">×</button></div><label for=\"viewpoint-query\">Vārds vai uzvārds</label><input id=\"viewpoint-query\" type=\"search\" autocomplete=\"off\" placeholder=\"Sāc rakstīt vārdu…\" autofocus><p id=\"viewpoint-status\" role=\"status\"></p><div id=\"viewpoint-results\"></div><button id=\"viewpoint-reset\" type=\"button\">Atgriezties sākuma skatā</button></dialog>"],["var inspectId=null,homeParentFocus=new Set();","var inspectId=null,homeParentFocus=new Set(),viewpointId=UNITS.homeId;"],["g.c.id===UNITS.homeId,isActive(g.c)","g.c.id===viewpointId,isActive(g.c)"],["u.sp.id===UNITS.homeId,isActive(u.sp)","u.sp.id===viewpointId,isActive(u.sp)"],["showParents:inspectParentLine};","showParents:inspectParentLine,setViewpoint:setViewpoint,viewpoint:function(){return viewpointId}};"],["var labelPairs=new WeakMap();"," var vp=document.getElementById('viewpoint-dialog'),query=document.getElementById('viewpoint-query'),results=document.getElementById('viewpoint-results'),status=document.getElementById('viewpoint-status');\n var collator=new Intl.Collator('lv');\n if(!window.POSTER.viewpoint)throw Error('Viewpoint renderer unavailable');\n function pick(id){\n   vp.close();document.getElementById('tb2').click();window.POSTER.setViewpoint(id);\n }\n document.getElementById('viewpoint-open').onclick=function(){query.value='';showOptions();vp.showModal();query.focus()};\n document.getElementById('viewpoint-close').onclick=function(){vp.close()};\n document.getElementById('viewpoint-reset').onclick=function(){pick(UNITS.homeId)};\n function viewFold(s){return String(s||'').toLocaleLowerCase('lv').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().replace(/\\s+/g,' ')}\n var allPersons=[...byId.values()].filter(function(p){return p.n&&p.n.trim()});\n function showOptions(){\n   var needle=viewFold(query.value);\n   var active=window.POSTER.viewpoint();\n   var matches=allPersons.filter(function(p){return viewFold(p.n).includes(needle)});\n   matches.sort(function(a,b){\n    function rank(p){var name=viewFold(p.n);return needle?(name===needle?0:name.startsWith(needle)?1:2):(p.id===active?0:p.id===UNITS.homeId?1:2)}\n    return rank(a)-rank(b)||collator.compare(a.n,b.n)||collator.compare(a.y||'',b.y||'');\n   });\n   status.textContent=matches.length?(matches.length>40?'Rādīti 40 no '+matches.length+'. Lai atrastu savu ierakstu, ieraksti vairāk no vārda.':matches.length+' atrasti ieraksti.'):'Nav atrasts.';\n   results.replaceChildren();\n   matches.slice(0,40).forEach(function(p){\n    var b=el('button',p.n);b.type='button';b.setAttribute('aria-current',String(p.id===active));\n    var known=[...(parents.get(p.id)||[])].map(function(id){return byId.get(id)?.n}).filter(Boolean);\n    var detail=p.y?p.y.replace(/^\\*/,''):(known.length?'Vecāki: '+known.join(', '):'');\n    if(detail)b.append(el('small',detail));\n    b.onclick=function(){pick(p.id)};results.append(b);\n   });\n }\n query.addEventListener('input',showOptions);\n query.addEventListener('keydown',function(e){\n  if(e.key==='ArrowDown'&&results.firstElementChild){e.preventDefault();results.firstElementChild.focus()}\n  if(e.key==='Enter'&&results.childElementCount===1){e.preventDefault();results.firstElementChild.click()}\n });\n var chooseHere=document.getElementById('person-use-viewpoint');\nvar labelPairs=new WeakMap();"],["if(!dialog.open)dialog.showModal();","chooseHere.hidden=!(p.id&&byId.has(p.id));\n   chooseHere.onclick=function(){\n    if(chooseHere.hidden)return;dialog.close();document.getElementById('tb2').click();window.POSTER.setViewpoint(p.id);\n   };\n   if(!dialog.open)dialog.showModal();"]];
- for(var i=0;i<replacements.length;i++){
-  var find=replacements[i][0],pos=html.indexOf(find);
-  if(pos<0||html.indexOf(find,pos+find.length)!==-1)return original;
-  html=html.slice(0,pos)+replacements[i][1]+html.slice(pos+find.length);
- }
- var a=html.indexOf("function goHome(){"),b=html.indexOf("function pzoom(",a);
- if(a<0||b<=a)return original;
- return html.slice(0,a)+"function locatePerson(id){\n var result=null;\n G.some(function(g){\n  if(g.c.id===id){result={p:g.c,g:g.i,s:0};return true}\n  var slot=0;\n  return g.u.some(function(u){if(!u.sp)return false;slot++;if(u.sp.id!==id)return false;result={p:u.sp,g:g.i,s:slot};return true});\n });\n return result;\n}\nfunction nameViewpoint(p){\n var b=document.getElementById('viewpoint-open');\n var label='Skatpunkts: '+(p.n||'Vārds nav norādīts');\n b.textContent=label;b.title=label;b.setAttribute('aria-label',label+'. Mainīt skatpunktu');\n var home=document.getElementById('phome');\n home.textContent=viewpointId===UNITS.homeId?'Pie manis':'Pie izvēlētā';\n home.title='Centrēt izvēlēto skatpunktu';\n}\nfunction setViewpoint(id){\n if(!locatePerson(id))return false;\n resetSearch(false);\n viewpointId=id;col={};G.forEach(function(g){if(g.gen>=2)col[g.i]=true});\n goHome();return true;\n}\nfunction goHome(){\n var home=locatePerson(viewpointId)||locatePerson(UNITS.homeId);\n if(!home){pfit();return}\n inspectId=null;\n homeParentFocus=new Set([home.p.id].concat(recordedParentsOf(home.p.id).map(function(p){return p.id})));\n revealLineage(home.g);revealDirectParents(home.p.id,2);\n render();centreOn(home.g,pw.clientWidth<860?0.82:1.04,home.s);nameViewpoint(home.p);\n}\n"+html.slice(b);
-}
-
-function patchFamilyConnections(html){
- var original=html;
- var start=html.indexOf("  var slot=1;",html.indexOf("function buildPoster("));
- var end=html.indexOf("  // cards",start);
- if(start<0||end<=start||!html.slice(start,end).includes("// children drops"))return original;
- html=html.slice(0,start)+html.slice(end);
- var changes=[["function displayRows(groups){", "function attachVerifiedFamilies(){\n var data=document.getElementById('recorded-parent-layout');\n var records=data?JSON.parse(data.textContent):[], places=new Map(), drawn=new Set();\n UNITS.g.forEach(function(g){\n  places.set(g.c.id,{g:g.i,s:0});var s=0;\n  g.u.forEach(function(u){if(u.sp)places.set(u.sp.id,{g:g.i,s:++s});u.k.forEach(function(k){drawn.add(k.id)})});\n  (g.singleParentLinks||[]).forEach(function(k){drawn.add(k.id)});\n });\n function spot(id){var v=places.get(id);return v?{id:id,g:v.g,s:v.s}:null}\n var verified=[];\n records.forEach(function(f){\n  if(!Array.isArray(f.parents)||!Array.isArray(f.children)||!f.parents.length)return;\n  var ps=f.parents.map(spot),ks=f.children.map(spot);\n  if(new Set(f.parents).size!==ps.length||ps.some(function(p){return !p})||ks.some(function(k){return !k||drawn.has(k.id)||ps.some(function(p){return p.g===k.g})}))return;\n  ks.forEach(function(k){drawn.add(k.id)});\n  verified.push({parents:ps,children:ks});\n });\n UNITS.verifiedFamilies=verified;\n}\n\nfunction displayRows(groups){"], ["attachRecordedParentLinks();\nvar G=", "attachRecordedParentLinks();attachVerifiedFamilies();\nvar G="], [" var queue=groups.filter(", " (UNITS.verifiedFamilies||[]).forEach(function(f){f.parents.forEach(function(p){f.children.forEach(function(k){\n  if(!edges.get(p.g).has(k.g)){edges.get(p.g).add(k.g);degree.set(k.g,degree.get(k.g)+1)}\n })})});\n var queue=groups.filter("], [" return result;\n}\nfunction revealLineage(", " (UNITS.verifiedFamilies||[]).forEach(function(f){if(f.children.some(function(c){return c.id===id}))f.parents.forEach(function(p){result.push(p)})});\n return result;\n}\nfunction revealLineage("], [" const el=function(tag,text)", " (UNITS.verifiedFamilies||[]).forEach(function(f){f.parents.forEach(function(p){f.children.forEach(function(c){insert(parents,c.id,p.id);insert(children,p.id,c.id)})})});\n const el=function(tag,text)"], ["function assign(i){", "var ancestorPeople=null,ancestorGroups=null,branchRoot=null,branchOverview=false,drawnFamilyRoutes=null;\nfunction inBranch(id){return !ancestorPeople||ancestorPeople.has(id)}\nfunction clearAncestorBranch(){\n ancestorPeople=null;ancestorGroups=null;branchRoot=null;branchOverview=false;\n var fit=document.getElementById(\"poster-ancestor-fit\");if(fit)fit.hidden=true;\n var label=document.getElementById('poster-branch-status');if(label){label.hidden=true;label.textContent=''}\n}\nfunction showAncestors(id){\n var center=locatePerson(id);if(!center)return false;\n resetSearch(false);col={};inspectId=null;homeParentFocus=new Set();\n var people=new Set([id]), groups=new Set([center.g]), next=[id];\n for(var qi=0;qi<next.length;qi++){\n  recordedParentsOf(next[qi]).forEach(function(parent){\n   if(people.has(parent.id))return;people.add(parent.id);groups.add(parent.g);next.push(parent.id);\n  });\n }\n ancestorPeople=people;ancestorGroups=groups;branchRoot=id;branchOverview=false;\n viewpointId=id;nameViewpoint(center.p);\n var fit=document.getElementById('poster-ancestor-fit');fit.hidden=false;fit.textContent='Viss zars';\n var label=document.getElementById('poster-branch-status');\n label.textContent='Senči: '+center.p.n+' · '+(people.size-1)+' atrasti';label.hidden=false;\n render();fitAncestorBranch(center);return true;\n}\nfunction fitAncestorBranch(center){\n var xs=[],ys=[];\n G.forEach(function(g){if(!vis(g.i))return;\n  if(inBranch(g.c.id)){xs.push(cx(g.i,0));ys.push(rowY[g.gen])}\n  var n=0;g.u.forEach(function(u){if(u.sp&&inBranch(u.sp.id)){xs.push(cx(g.i,n+1));ys.push(rowY[g.gen])}if(u.sp)n++});\n });\n if(!xs.length)return;\n var left=Math.min.apply(null,xs),right=Math.max.apply(null,xs)+CW,top=Math.min.apply(null,ys),bottom=Math.max.apply(null,ys)+CH;\n var g=pgeo(),availableH=Math.max(100,g[1]-180),availableW=Math.max(100,g[0]-68);\n var fit=Math.min(1.05,availableW/(right-left+32),availableH/(bottom-top+32));\n if(branchOverview)fit=Math.min(1.05,availableW/(drawnFamilyRoutes.w-left+16),availableH/(bottom-top+32));\n if(fit<.48&&!branchOverview){centreOn(center.g,g[0]<650?.65:.86,center.s);return}\n ps=pcl(fit);px=g[0]/2-(left+(branchOverview?drawnFamilyRoutes.w:right))*ps/2;py=(g[1]+94)/2-(top+bottom)*ps/2;apply();\n}\nfunction packAncestorRows(){\n if(!ancestorPeople)return;\n var max=0,rowPlans=[];\n for(var r=0;r<=MAXG;r++){\n  var x=0,local=ROWS[r].filter(vis).sort(function(a,b){return X[a]-X[b]});\n  local.forEach(function(i){X[i]=x;x+=GW(byId[i])+22});\n  var width=Math.max(0,x-22);max=Math.max(max,width);rowPlans.push([local,width]);\n }\n rowPlans.forEach(function(plan){plan[0].forEach(function(i){X[i]+=(max-plan[1])/2})});\n}\nfunction prepareFamilyRoutes(maxX){\n var gaps=[],vertical=[],horizontal=[],junctions=[],routes=[],outer=PADL+maxX+58;\n for(var r=0;r<=MAXG;r++)gaps.push({lines:[],lanes:[],ports:[]});\n function port(band,i,slot){\n  var x=cx(i,slot)+CW/2, used=gaps[band].ports;\n  for(var j=0;j<21;j++){\n   var xx=x+(j===0?0:Math.ceil(j/2)*7*(j%2?1:-1));\n   if(!used.some(function(v){return Math.abs(v-xx)<5.5})){used.push(xx);return xx}\n  }\n  throw Error('Too many links at this card');\n }\n function gather(g,key,people,childEntries){\n  var children=childEntries.filter(function(k){return vis(k.g)&&inBranch(k.id)});\n  if(!people.length||(!children.length&&people.length<2))return;\n  var r=g.gen,members=people.map(function(p){\n   var gi=p.g==null?g.i:p.g,band=byId[gi].gen,x=port(band,gi,p.s);\n   if(band===r)return {x:x,id:p.id,band:band,source:x};\n   var source=outer;outer+=12;\n   var h={key:key,lo:Math.min(x,source),hi:Math.max(x,source),r:band,active:children.some(function(c){return focusParentLine(c.id)})};\n   gaps[band].lines.push(h);horizontal.push(h);\n   return {x:x,id:p.id,band:band,source:source,bend:h};\n  });\n  var child=children.map(function(k){\n   var end=byId[k.g].gen;\n   if(end<=r)throw Error('Child row is not below parent row');\n   var tip=port(end-1,k.g,k.s);\n   return {id:k.id,x:tip,band:end-1,source:tip};\n  });\n  // Long routes go outside the card field. Keep their channels globally distinct.\n  child.forEach(function(k){if(k.band!==r){k.source=outer;outer+=12}});\n  var xAll=members.map(function(p){return p.source}).concat(child.map(function(p){return p.source}));\n  var bus={key:key,lo:Math.min.apply(null,xAll),hi:Math.max.apply(null,xAll),r:r,active:child.some(function(p){return focusParentLine(p.id)})};\n  gaps[r].lines.push(bus);horizontal.push(bus);\n  routes.push({r:r,key:key,bus:bus,parents:members,child:child});\n  child.forEach(function(k){\n   if(k.band===r)return;\n   var h={key:key,lo:Math.min(k.x,k.source),hi:Math.max(k.x,k.source),r:k.band,active:focusParentLine(k.id)};\n   gaps[k.band].lines.push(h);horizontal.push(h);k.bend=h;\n  });\n }\n G.forEach(function(g){if(!vis(g.i))return;\n  var s=0;g.u.forEach(function(u,j){\n   var ss=u.sp?++s:0,ps=[];\n   if(inBranch(g.c.id))ps.push({id:g.c.id,s:0});\n   if(u.sp&&inBranch(u.sp.id))ps.push({id:u.sp.id,s:ss});\n   if(u.sp&&ps.length!==2)return; // A pair is never shown with an omitted second parent.\n   gather(g,g.i+':'+j,ps,col[g.i]?[]:u.k);\n  });\n  if(!col[g.i]) (g.singleParentLinks||[]).forEach(function(k,j){\n   if(inBranch(k.parentId))gather(g,g.i+':s'+j,[{id:k.parentId,s:k.parentSlot}],[k]);\n  });\n });\n (UNITS.verifiedFamilies||[]).forEach(function(f,j){\n  if(!f.parents.every(function(p){return vis(p.g)&&inBranch(p.id)}))return;\n  var deepest=f.parents.reduce(function(a,b){return byId[a.g].gen>=byId[b.g].gen?a:b});\n  gather(byId[deepest.g],'a:'+j,f.parents,\n   f.children.filter(function(k){return f.parents.some(function(p){return !col[p.g]})}));\n });\n var acc=PADT;\n for(var r=0;r<=MAXG;r++){\n  var gap=gaps[r];rowY[r]=acc;\n  gap.lines.sort(function(a,b){return a.lo-b.lo||a.hi-b.hi});\n  gap.lines.forEach(function(h){\n   var lane=0;while(lane<gap.lanes.length&&gap.lanes[lane]>h.lo-12)lane++;\n   gap.lanes[lane]=h.hi;h.y=acc+CH+18+lane*11;\n  });\n  acc+=CH+Math.max(58,38+gap.lanes.length*11);\n }\n routes.forEach(function(f){\n  f.parents.forEach(function(p){\n   vertical.push({x:p.x,y1:rowY[p.band]+CH,y2:p.bend?p.bend.y:f.bus.y,key:f.key,parent:p.id,active:f.bus.active});\n   if(p.bend)vertical.push({x:p.source,y1:p.bend.y,y2:f.bus.y,key:f.key,active:f.bus.active});\n  });\n  f.child.forEach(function(k){\n   var end=rowY[k.band+1],active=focusParentLine(k.id);\n   if(k.bend)vertical.push({x:k.source,y1:f.bus.y,y2:k.bend.y,key:f.key,active:active});\n   vertical.push({x:k.x,y1:k.bend?k.bend.y:f.bus.y,y2:end,key:f.key,child:k.id,active:active});\n  });\n  if(f.parents.length===2&&f.parents.every(function(p){return !p.bend})){\n   junctions.push({x:(f.parents[0].x+f.parents[1].x)/2,y:f.bus.y});\n  }\n });\n return {vertical:vertical,horizontal:horizontal,junctions:junctions,h:acc+42,w:outer+48};\n}\nfunction relationshipMarkup(exporting){\n var p=drawnFamilyRoutes,horizontal=p.horizontal, normal=[],focused=[];\n function attr(d,k,id,kind,active){\n  return '<path class=\"drop'+(!exporting&&active?' parent-focus':'')+'\"'+(exporting?'':' data-family-key=\"'+k+'\"'+(id?' data-line-'+kind+'=\"'+esc(id)+'\"':''))+' d=\"'+d+'\"/>';\n }\n function put(data,d,id,kind){(data.active&&!exporting?focused:normal).push(attr(d,data.key,id,kind,data.active))}\n horizontal.forEach(function(h){if(h.hi-h.lo>.001)put(h,'M'+h.lo+','+h.y+' H'+h.hi)});\n p.vertical.forEach(function(v){\n  var cuts=horizontal.filter(function(h){\n   return h.key!==v.key&&h.y>=v.y1&&h.y<=v.y2&&h.lo-.001<=v.x&&h.hi+.001>=v.x;\n  }).map(function(h){return h.y}).sort(function(a,b){return a-b});\n  var here=v.y1,d='',x=v.x, clearance=4.2;\n  cuts.forEach(function(y){\n   if(y-clearance>here+.001)d+='M'+x+','+here+' V'+(y-clearance)+' ';\n   here=Math.max(here,y+clearance);\n  });\n  if(here<v.y2-.001)d+='M'+x+','+here+' V'+v.y2;\n  if(d)put(v,d,v.child||v.parent,v.child?'child':'parent');\n });\n var dots=p.junctions.map(function(d){return '<circle class=\"mdot\" cx=\"'+d.x+'\" cy=\"'+d.y+'\" r=\"3.2\"/>'});\n return normal.concat(focused,dots).join('');\n}\n\nfunction assign(i){"], ["function vis(i){var p=", "function vis(i){if(ancestorGroups)return ancestorGroups.has(i);var p="], ["roots.forEach(function(r){assign(r);cur+=GG});", "(ancestorGroups?G.filter(function(g){return vis(g.i)&&!vis(prim[g.i])}).map(function(g){return g.i}):roots).forEach(function(r){assign(r);cur+=GG});\n packAncestorRows();"], ["PW=PADL+mx+120;PH=TOTH;", "drawnFamilyRoutes=prepareFamilyRoutes(mx);PW=drawnFamilyRoutes.w;PH=drawnFamilyRoutes.h;"], ["lines.join('')+'</g>'+cards.join('')", "relationshipMarkup(exporting)+'</g>'+cards.join('')"], ["cards.push(cardSvg(g.c,x0,y,", "if(inBranch(g.c.id))cards.push(cardSvg(g.c,x0,y,"], ["cards.push(cardSvg(u.sp,cx(g.i,s3),y,", "if(inBranch(u.sp.id))cards.push(cardSvg(u.sp,cx(g.i,s3),y,"], ["if(!exporting&&kids[g.i].length){", "if(!exporting&&!ancestorGroups&&kids[g.i].length){"], ["col={};render();pfit()", "clearAncestorBranch();col={};render();pfit()"], ["var hit=hits[curHit];col=", "clearAncestorBranch();var hit=hits[curHit];col="], ["function setViewpoint(id){", "function setViewpoint(id){\n clearAncestorBranch();"], ["function inspectParentLine(id){", "function inspectParentLine(id){\n clearAncestorBranch();"], ["resetSearch(false);col={};render();", "resetSearch(false);clearAncestorBranch();col={};render();"], ["document.getElementById('pnone').onclick=function(){", "document.getElementById('pnone').onclick=function(){\n clearAncestorBranch();"], ["function goHome(){", "function goHome(){\n if(branchRoot){var branch=locatePerson(branchRoot);if(branch){fitAncestorBranch(branch);return}}"], ["showParents:inspectParentLine,", "showParents:inspectParentLine,showAncestors:showAncestors,"], ["<button id=\"viewpoint-open\"", "<span id=\"poster-branch-status\" hidden aria-live=\"polite\"></span><button id=\"poster-ancestors\" type=\"button\" title=\"Rādīt tikai izvēlētā cilvēka senčus\">Senči</button><button id=\"poster-ancestor-fit\" type=\"button\" hidden>Viss zars</button><button id=\"viewpoint-open\""], ["<button id=\"person-use-viewpoint\"", "<button id=\"person-show-ancestors\" type=\"button\" hidden>Rādīt senčus</button><button id=\"person-use-viewpoint\""], ["window.POSTER={render:render,", "document.getElementById('poster-ancestors').onclick=function(){showAncestors(viewpointId)};\ndocument.getElementById('poster-ancestor-fit').onclick=function(){\n var p=locatePerson(branchRoot);if(!p)return;\n branchOverview=!branchOverview;this.textContent=branchOverview?'Tuvāk':'Viss zars';fitAncestorBranch(p);\n};\nvar titleCount=document.querySelector('#ttl i');\nif(titleCount)titleCount.textContent=G.reduce(function(n,g){return n+slots(g)},0)+' cilvēki · '+(MAXG+1)+' paaudzes';\ndocument.getElementById('tb1').title='Zīmēta ilustrācija. Precīzos radniecības savienojumus skati paaudžu plakātā.';\ndocument.getElementById('legend').innerHTML='<b>Apzīmējumi</b><div><i class=\"s1\"></i>Katras ģimenes līnija ir atsevišķa.</div><div>Divu vecāku līnijas savienojas ar viņu bērnu līniju. Aplis iezīmē reģistrētu pāri, ne vienmēr laulību.</div><div>Sprauga krustpunktā: abas līnijas nav savienotas.</div><div><span class=\"gl1\">+ −</span> atver vai aizver zaru.</div><div class=\"note\">Atver cilvēka kartīti un izvēlies “Rādīt senčus”, lai redzētu tikai šo zaru.</div>';\nwindow.POSTER={render:render,"], ["chooseHere.hidden=!(p.id&&byId.has(p.id));", "var ancestorButton=document.getElementById('person-show-ancestors');\n   ancestorButton.hidden=!(p.id&&parents.has(p.id)&&parents.get(p.id).size);\n   ancestorButton.onclick=function(){if(ancestorButton.hidden)return;dialog.close();document.getElementById('tb2').click();window.POSTER.showAncestors(p.id)};\n   chooseHere.hidden=!(p.id&&byId.has(p.id));"], ["</head>", "<style>#poster-branch-status{order:10;flex-basis:100%;font-size:12px;padding:3px 8px;background:#fbf6ea;border-radius:6px;color:#4d3f27}#person-show-ancestors{min-height:44px;background:#fff9ed;color:#352b1d;border:1px solid #a48b60;border-radius:8px;font:inherit;padding:5px 12px;cursor:pointer;margin:8px 0}#psvg .drop{stroke-linecap:butt}#psvg .grow{opacity:.27;stroke-dasharray:3 7}#gut .off{display:none}#ptools button[hidden]{display:none}</style></head>"]];
- for(var i=0;i<changes.length;i++){
-  var before=changes[i][0],at=html.indexOf(before);
-  if(at<0||html.indexOf(before,at+before.length)!==-1)return original;
-  html=html.slice(0,at)+changes[i][1]+html.slice(at+before.length);
- }
- return html;
-}
-
-function patchSiteTitle(html){
- return html.replace('<title>Selgu dzimta</title>','<title>Dzimtas koks</title>')
-            .replace('<div id="ttl">Selgu dzimta','<div id="ttl">Dzimtas koks');
-}
-function patchPrivateDisplayNames(html,entries){
- if(!Array.isArray(entries)||!entries.length)return html;
- var marker='\nvar UNITS=', start=html.indexOf(marker);
- if(start<0||html.indexOf(marker,start+marker.length)>=0)return html;
- start+=marker.length;
- var end=html.indexOf(';\n',start);
- if(end<0)return html;
- var data;
- try{data=JSON.parse(html.slice(start,end))}catch(e){return html}
- if(!data||!Array.isArray(data.g))return html;
- var people=new Map(), labelEdits=[];
- data.g.forEach(function(g){
-  [g.c].concat(g.u.map(function(u){return u.sp})).forEach(function(p){
-   if(!p||!p.id)return;
-   if(!people.has(p.id))people.set(p.id,[]);
-   people.get(p.id).push(p);
-  });
- });
- function escapeText(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
- entries.forEach(function(e){
-  if(!e||typeof e.id!=='string'||typeof e.before!=='string'||typeof e.after!=='string'||!e.before||!e.after||e.before===e.after)return;
-  var matches=people.get(e.id)||[];
-  if(matches.length!==1||matches[0].n!==e.before)return;
-  var sameName=0;
-  people.forEach(function(found){found.forEach(function(p){if(p.n===e.before)sameName++})});
-  if(sameName===1)labelEdits.push([escapeText(e.before),escapeText(e.after)]);
-  matches[0].privateSearchAlias=e.before;
-  matches[0].n=e.after;
- });
- if(!entries.some(function(e){return e&&people.has(e.id)&&people.get(e.id).some(function(p){return p.privateSearchAlias===e.before})}))return html;
- html=html.slice(0,start)+JSON.stringify(data).replace(/</g,'\\u003c')+html.slice(end);
- labelEdits.forEach(function(pair){
-  var before='>'+pair[0]+'</text>',at=html.indexOf(before);
-  if(at>=0&&html.indexOf(before,at+before.length)<0)html=html.slice(0,at)+'>'+pair[1]+'</text>'+html.slice(at+before.length);
- });
- return html.replace('fold(p.n).indexOf(query)>-1','(fold(p.n).indexOf(query)>-1||(p.privateSearchAlias&&fold(p.privateSearchAlias).indexOf(query)>-1))')
-            .replace('viewFold(p.n).includes(needle)','(viewFold(p.n).includes(needle)||(p.privateSearchAlias&&viewFold(p.privateSearchAlias).includes(needle)))');
-}
-
-function patchPrivateCardYears(html,entries){
- if(!Array.isArray(entries)||!entries.length)return html;
- var validYear=function(n){return Number.isInteger(n)&&n>=1000&&n<=new Date().getFullYear()};
- var seen=new Set(),duplicates=new Set(),rows=[];
- entries.forEach(function(e){
-  if(!e||typeof e.id!=='string'||!/^@I\d+@$/.test(e.id))return;
-  if(seen.has(e.id))duplicates.add(e.id);
-  seen.add(e.id);
-  var birth=e.birth==null?null:e.birth,death=e.death==null?null:e.death;
-  if((birth!==null&&!validYear(birth))||(death!==null&&!validYear(death))||
-     (birth===null&&death===null)||(birth!==null&&death!==null&&death<birth))return;
-  var note=typeof e.note==='string'?e.note.trim().slice(0,600):(e.source==='Geni'?'Dzimšanas gada avots: Geni profils.':'');
-  rows.push({id:e.id,birth:birth,death:death,note:note});
- });
- rows=rows.filter(function(row){return !duplicates.has(row.id)});
- if(!rows.length)return html;
- var cardMarker=" function showPerson(p,fromDrawn){",
-  yearMarker="document.getElementById('person-years').textContent=p.y ? (String(p.y).startsWith('*')?'Dzimšanas gads: '+String(p.y).slice(1):p.y) : '';",
-  notesMarker="if(!notes.children.length)notes.append(el('p','Arhīva piezīme šajā kartītē vēl nav pievienota.'));",
-  sourceMarker='<script>\nvar UNITS';
- if([cardMarker,yearMarker,notesMarker,sourceMarker].some(function(m){return html.split(m).length!==2}))return html;
- var runtime=[
- " var privateCardYears=new Map();",
- " try{var yearSource=document.getElementById('private-card-year-data');if(yearSource)JSON.parse(yearSource.textContent).forEach(function(y){privateCardYears.set(y.id,y)})}catch(e){}",
- " function supplementYear(p){",
- "  var supplied=privateCardYears.get(p.id);if(!supplied||String(p.dt||'').trim())return null;",
- "  var existing=String(p.y||'').trim(),birth=null,death=null, match;",
- "  if((match=existing.match(/^\\*(\\d{4})$/)))birth=Number(match[1]);",
- "  else if((match=existing.match(/^(\\d{4})\\s*[–-]\\s*(\\d{4})$/))){birth=Number(match[1]);death=Number(match[2])}",
- "  else if(existing)return null;",
- "  if((birth!==null&&supplied.birth!==null&&birth!==supplied.birth)||(death!==null&&supplied.death!==null&&death!==supplied.death))return null;",
- "  var mergedBirth=birth===null?supplied.birth:birth,mergedDeath=death===null?supplied.death:death;",
- "  if(mergedBirth!==null&&mergedDeath!==null&&mergedDeath<mergedBirth)return null;",
- "  var label=mergedBirth!==null?(mergedDeath!==null?mergedBirth+'–'+mergedDeath:'Dzimšanas gads: '+mergedBirth):'Miršanas gads: '+mergedDeath;",
- "  return {label:label,note:supplied.note};",
- " }"
- ].join('\n')+'\n';
- var json=JSON.stringify(rows).replace(/</g,'\\u003c');
- return html.replace(sourceMarker,function(){return '<script type="application/json" id="private-card-year-data">'+json+'<\/script>'+sourceMarker})
-            .replace(cardMarker,function(){return runtime+cardMarker})
-            .replace(yearMarker,function(){return "var supplementedYear=supplementYear(p);\n   "+yearMarker+"\n   if(supplementedYear)document.getElementById('person-years').textContent=supplementedYear.label;"})
-            .replace(notesMarker,function(){return "if(supplementedYear&&supplementedYear.note&&!entries.includes(supplementedYear.note))notes.append(el('p',supplementedYear.note));\n   "+notesMarker});
-}
-
 function unlock(p,quiet){
  go.disabled=true;say(quiet?'Atveru koku…':'Atslēdzu…');
  return (cached?Promise.resolve(cached):get().then(function(b){cached=b;return b}))
@@ -389,13 +66,13 @@ function unlock(p,quiet){
   .then(function(b){return crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])})
   .then(function(k){prog(.94);return crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,body)})})
  .then(function(plain){prog(1);try{localStorage.setItem(KEY,p)}catch(e){}
-  var html=patchPosterNavigation(patchPoster(new TextDecoder('utf-8').decode(plain)));
-  html=patchFamilyCards(html)||html;
-  return Promise.all([readRecordedParentLayout(p),readFamilyCardMedia(p),readEncryptedInlineList(p,"15boUlR19u+uqlTSaiTUqjn36t++pOWqpGr+DtFqQtPqBkS19wYpzdBzvuZfIEfUFCOG4bLY5sRUeGO2nUb7iUKI8Hu1m/J7EW5TWjmj/2ApGELq6+0rMnS/rJ1BTyj0di2V8N0kzzNfe5aLGjAWPr9CKxJ6Mf5i4ToTKWY4oYc/P92fOC9IZA=="),readEncryptedInlineList(p,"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")]).then(function(assets){html=patchReaderViewpoint(patchParentNavigation(patchPrivateCardMedia(patchRecordedParentLayout(html,assets[0]),assets[1])));html=patchPrivateCardYears(patchSiteTitle(patchPrivateDisplayNames(patchFamilyConnections(html),assets[2])),assets[3]);document.open();document.write(html);document.close()})})
+  var html=new TextDecoder('utf-8').decode(plain);
+  document.open();document.write(html);document.close()})
  .catch(function(e){go.disabled=false;bar.style.display='none';
-  try{localStorage.removeItem(KEY)}catch(e2){}
-  if(e&&e.message==='net'){say('Neizdevās ielādēt. Pamēģini pārlādēt lapu.',true)}
-  else{say('Nepareiza parole.',true);pw.value='';pw.focus()}})}
+  if(e&&e.name==='OperationError'){ // atšifrēt neizdevās: parole neder
+   try{localStorage.removeItem(KEY)}catch(e2){}
+   say('Parole neder. Pamēģini vēlreiz.',true);pw.value='';pw.focus()}
+  else{cached=null;say('Neizdevās ielādēt koku. Pārbaudi internetu un spied «Atvērt koku» vēlreiz.',true);if(!pw.value)pw.value=p}})}
 f.addEventListener('submit',function(e){e.preventDefault();
  var v=pw.value.trim();if(!v){pw.focus();return}unlock(v,false)});
 if(!window.crypto||!crypto.subtle){say('Šī pārlūkprogramma ir par vecu.',true);go.disabled=true}
