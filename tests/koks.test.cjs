@@ -49,6 +49,7 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
   const inner = fs.readFileSync(plain, 'utf8'); fs.rmSync(path.dirname(plain), { recursive: true });
   const U = JSON.parse(inner.match(/id="dati">(.*?)<\/script>/s)[1]), people = U.g.flatMap(g => [g.c, ...g.u.filter(u => u.sp).map(u => u.sp)]);
   assert.equal(new Set(people.map(p => p.id)).size, people.length, 'dubults ID datos');
+  const ARCH = JSON.parse(inner.match(/id="arhivs">(.*?)<\/script>/s)[1]).people; Object.entries(ARCH).forEach(([i, v]) => assert.equal(U.marks[i] || 0, (v.photos.length ? 1 : 0) | (v.notes.length ? 2 : 0) | (v.books ? 4 : 0), 'zīmīte neatbilst kartītei'));
 
   // Atklātajos failos nedrīkst būt neviena radinieka vārda, ID vai paroles.
   const open = fs.readdirSync(root, { recursive: true }).map(String).filter(f => !f.startsWith('.git') && /\.(html|js|cjs|css|md|txt)$/.test(f));
@@ -106,6 +107,14 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       // Cilvēka kartīte.
       await page.locator('.card.home').click(); assert.equal(await page.innerText('#person-title'), home.n); assert.ok(await page.locator('#person-relations button').count()); if (await page.locator('#person-photos button').count()) { await page.locator('#person-photos button').first().click(); assert.ok(await page.isVisible('#foto')); await page.click('#foto-x'); }
       await page.locator('#person-relations button').first().click(); assert.notEqual(await page.innerText('#person-title'), home.n); await page.click('#person-show-ancestors'); assert.match(await page.innerText('#kas'), /Atpakaļ pie manis/); clean(await page.evaluate(inspect)); await page.click('#kas button'); assert.equal(await page.evaluate(() => KOKS.state().vp), home.id);
+
+      // Radinieku grāmatas: katram autoram redzamas visas, saites drošas un atveras jaunā cilnē.
+      for (const [id, v] of Object.entries(ARCH).filter(([, v]) => v.books)) {
+        await page.evaluate(id => { KOKS.choose(id); document.querySelector('.card.home').dispatchEvent(new MouseEvent('click', { bubbles: true })); }, id);
+        assert.equal(await page.locator('#person-books .gramata').count(), v.books.length); const links = await page.$$eval('#person-books a', n => n.map(a => [a.protocol, a.target, a.rel])); assert.equal(links.length, v.books.filter(b => b.u).length); links.forEach(l => assert.deepEqual(l, ['https:', '_blank', 'noopener noreferrer']));
+        assert.ok(await page.evaluate(() => { const d = document.getElementById('person-card'); return d.scrollWidth <= d.clientWidth + 1; }), 'grāmatas neietilpst kartītē'); await page.click('#person-close');
+      }
+      await page.evaluate(id => KOKS.choose(id), home.id);
 
       // Atceras cilvēku; cilvēku bez zināmiem vecākiem rāda kopējā kokā.
       await page.reload(); await page.waitForSelector('.card.home'); assert.ok(!(await page.isVisible('#sakums'))); assert.equal(await page.locator('.card').count(), kin.size);
