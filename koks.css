@@ -194,3 +194,26 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 .gramata a{display:inline-block;text-indent:0;padding:3px 4px;margin:-3px -4px;color:var(--acc);text-underline-offset:3px}
 
 #koks .lapa.hl .p{stroke:#b07d1f;stroke-width:3}#koks .lapa.cur .p{stroke:#7a3d12;stroke-width:4.5}
+
+/* Kā mēs esam radi, dzimšanas dienas, papildinājumi */
+#person-kin{font-weight:600;color:var(--acc)!important}#person-kin:empty{display:none}
+.pc-labot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}.pc-labot p{margin:0 0 8px;color:var(--ink2);font-size:15px}
+.logs{width:min(600px,calc(100% - 24px));max-height:88dvh;padding:22px;overflow:auto}
+.lg-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}.lg-head h2{flex:1;margin:0;font-size:clamp(22px,5.6vw,28px);font-weight:600;line-height:1.15}.lg-head h2:focus{outline:none}
+.logs h3{margin:20px 0 8px;font-size:15px;font-weight:600;color:var(--mut)}.logs ul,.logs ol{list-style:none;margin:0;padding:0}
+.logs .sik{font-size:14px;line-height:1.45;color:var(--mut);margin:12px 0 0}
+.pari{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.izv label,.lauks{display:block;font-size:14.5px;color:var(--ink2)}
+.izv input,.lauks input,.lauks textarea{display:block;width:100%;margin-top:5px;min-height:48px;padding:10px 13px;border:1px solid var(--edge);border-radius:12px;background:#fffdf7;color:var(--ink);font:inherit;font-size:17px}
+.lauks{margin-top:16px}.lauks textarea{line-height:1.5;resize:vertical}
+.izv ul button{display:block;width:100%;min-height:48px;margin-top:6px;padding:7px 12px;border:1px solid var(--edge);border-radius:11px;background:#fffaf0;text-align:left}
+.izv ul strong,.cilv strong{display:block;font-size:16px;font-weight:600;line-height:1.25}.izv ul small,.cilv small{display:block;font-size:14px;line-height:1.35;color:var(--ink2);margin-top:1px}
+#rz .rad{margin:16px 0 0;font-size:19px;line-height:1.4}#rz .rad+.rad{margin-top:4px;font-size:16.5px;color:var(--ink2)}#rz .rad em{font-style:normal;font-weight:600;color:var(--acc)}#rz .rad b{font-weight:600}
+#rz li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:26px}#rz li:first-child{padding-top:0}
+#rz .kas{position:absolute;top:3px;left:24px;font-size:13.5px;color:var(--mut);padding-left:12px;border-left:2px solid var(--edge);line-height:20px}
+.cilv{display:flex;align-items:center;gap:11px;min-height:56px;padding:6px 16px 6px 7px;border:1px solid var(--edge);border-radius:14px;background:#fffaf0;text-align:left}
+.cilv .ava{width:42px;height:42px;font-size:15px}.cilv.top{background:#fbe9bd;border-color:#b07d1f}.cilv:hover{background:#f9edd2}
+#dz li{display:flex;align-items:center;gap:10px;margin-bottom:8px}#dz .cilv{flex:1;min-width:0}#dz .datums{flex:0 0 40px;font-size:20px;font-weight:600;text-align:right;color:var(--acc)}#dz .driz .cilv{background:#fbe9bd;border-color:#b07d1f}
+.veidi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.veidi button{min-height:44px;padding:6px 15px;border:1px solid var(--edge);border-radius:22px;background:#fffaf0;font-size:15.5px}.veidi [aria-checked=true]{background:#5f4212;border-color:#5f4212;color:#fff8e8}
+#lb-par{margin:0;color:var(--ink2)}a.btn{display:inline-flex;align-items:center;text-decoration:none}#lb-ok:empty{display:none}
+@media(max-width:560px){#person-card .pc-do .btn{padding:6px 13px;font-size:14.5px;min-height:44px}.logs{padding:16px;width:calc(100% - 16px);max-height:92dvh}.pari{grid-template-columns:1fr}}

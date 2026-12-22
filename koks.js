@@ -557,7 +557,8 @@ function booksEl(list){
 function openCard(p){
  var id=p.id&&P.has(p.id)?p.id:null,a=id&&Object.prototype.hasOwnProperty.call(ARCHIVE.people,id)?ARCHIVE.people[id]:null;
  title.textContent=p.n||'Vārds nav norādīts';avatar($('person-ava'),id);$('person-ava').hidden=!id;
- $('person-years').textContent=p.y?(p.y[0]==='*'?'Dzimšanas gads: '+p.y.slice(1):p.y):'';
+ $('person-years').textContent=p.dt?born(p):p.y?(p.y[0]==='*'?'Dzimšanas gads: '+p.y.slice(1):p.y):'';
+ var tie=id&&me&&me!==id?RAD.find(me,id):null;$('person-kin').textContent=tie&&tie.b?'Tev: '+tie.b[0]:'';
  var notes=$('person-notes'),photos=$('person-photos'),rel=$('person-relations'),bk=$('person-books');notes.replaceChildren();bk.replaceChildren();if(a&&a.books&&a.books.length)bk.append(booksEl(a.books));photos.replaceChildren();rel.replaceChildren();
  (a&&a.notes||[]).forEach(function(t){if(typeof t==='string'&&t.trim())notes.append(noteEl(t))});
  var src=UNITS.yn&&UNITS.yn[id];if(src){src=el('p',src);src.className='avots';notes.append(src)}
@@ -575,6 +576,8 @@ function openCard(p){
  $('person-show-ancestors').hidden=!(id&&(parents.has(id)||children.has(id)));$('person-in-tree').hidden=!id;
  $('person-show-ancestors').onclick=function(){card.close();choose(id,'mine')};
  $('person-in-tree').onclick=function(){card.close();choose(id,'all')};
+ $('person-radi').hidden=!id;$('person-radi').onclick=function(){card.close();openRadi(id)};
+ $('person-labot').onclick=function(){card.close();openLabot(id)};
  if(!card.open)card.showModal();
 }
 function outside(d){d.addEventListener('click',function(e){if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})}
@@ -592,6 +595,78 @@ function tap(surface,selector,run){
 tap(pw,'.card,.ftog',function(n){
  if(n.dataset.id){openCard(P.get(n.dataset.id).p);return}
  var i=+n.dataset.t,g=byId[i],sx=px+(PADL+X[i])*ps,sy=py+rowY[g.gen]*ps;col[i]=!col[i];render();px=sx-(PADL+X[i])*ps;py=sy-rowY[g.gen]*ps;apply()});
+
+/* ---------- radniecība, dzimšanas dienas, papildinājumi ---------- */
+var MEN=['janvāris','februāris','marts','aprīlis','maijs','jūnijs','jūlijs','augusts','septembris','oktobris','novembris','decembris'],
+ MENI=['janvārī','februārī','martā','aprīlī','maijā','jūnijā','jūlijā','augustā','septembrī','oktobrī','novembrī','decembrī'],
+ NED=['svētdiena','pirmdiena','otrdiena','trešdiena','ceturtdiena','piektdiena','sestdiena'];
+function ids(map){return function(id){return Array.from(map.get(id)||[])}}
+function sexOf(id){return P.get(id).p.x||''}
+var RAD=window.RADNIECIBA({parents:ids(parents),children:ids(children),partners:ids(partners),sex:sexOf});
+function born(p){var d=p.dt.split('-');return(p.x==='F'?'Dzimusi ':'Dzimis ')+d[0]+'. gada '+(+d[2])+'. '+MENI[d[1]-1]}
+function openLog(d){closePanel();if(!d.open)d.showModal();d.scrollTop=0;d.querySelector('h2').focus()}
+['radi','dienas','labot'].forEach(function(i){var d=$(i);outside(d);d.querySelector('[data-x]').onclick=function(){d.close()}});
+function chip(id,cls){var b=el('button'),a=el('span'),t=el('span'),y=P.get(id).p;b.type='button';b.className='cilv'+(cls?' '+cls:'');a.className='ava';avatar(a,id);t.append(el('strong',nameOf(id)));if(y.y)t.append(el('small',y.y.replace(/^\*/,'dz. ')));b.append(a,t);b.onclick=function(){$('radi').close();$('dienas').close();openCard(P.get(id).p)};return b}
+/* Lauks, kurā ieraksta vārdu un izvēlas cilvēku. */
+function picker(box,label,done){
+ var id=null,l=el('label',label),i=el('input'),u=el('ul');i.type='search';i.id=box.id+'-i';l.htmlFor=i.id;i.placeholder='Vārds un uzvārds';i.autocomplete='off';i.spellcheck=false;box.append(l,i,u);
+ function set(v,quiet){id=v;i.value=v?nameOf(v):'';u.replaceChildren();if(!quiet)done()}
+ i.oninput=function(){id=null;u.replaceChildren();find(i.value).slice(0,6).forEach(function(h){var li=el('li'),b=el('button'),d=detail(h.id);b.type='button';b.append(el('strong',h.n));if(d)b.append(el('small',d));b.onclick=function(){set(h.id)};li.append(b);u.append(li)});done()};
+ i.onfocus=function(){i.select()};i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var b=u.querySelector('button');if(b)b.click()}};
+ return{set:set,get:function(){return id},focus:function(){i.focus()}};
+}
+var ra=picker($('ra'),'Pirmais cilvēks',kinship),rb=picker($('rb'),'Otrais cilvēks',kinship);
+function kinship(){
+ var out=$('rz'),a=ra.get(),b=rb.get();out.replaceChildren();if(!a||!b)return;
+ if(a===b){out.append(el('p','Izvēlies divus dažādus cilvēkus.'));return}
+ var r=RAD.find(a,b);if(!r){out.append(el('p','Saikne starp šiem cilvēkiem kokā vēl nav atrasta.'));return}
+ if(r.b){
+  function say(id,t){var p=el('p');p.className='rad';p.append(el('b',split(P.get(id).p).name),' ir ',el('em',t[2]?t[0]+' ('+t[2]+')':t[0]));return p}
+  out.append(say(b,r.b),say(a,r.a));
+ }else out.append(el('p','Vienā vārdā šo radniecību nenosauc, bet abi ir saistīti caur citiem radiem.'));
+ out.append(el('h3','Kā viņi ir saistīti'));var ol=el('ol');
+ r.steps.forEach(function(s,n){
+  var li=el('li');if(n){var how=s.pair?'kopā ar':parents.has(r.steps[n-1].id)&&parents.get(r.steps[n-1].id).has(s.id)?(sexOf(s.id)==='F'?'māte':'tēvs'):sexOf(s.id)==='F'?'meita':sexOf(s.id)==='M'?'dēls':'bērns';var w=el('span',how);w.className='kas';li.append(w)}
+  li.append(chip(s.id,s.top?'top':''));if(s.top)r.top.forEach(function(x){if(x!==s.id)li.append(chip(x,'top'))});ol.append(li)});
+ if(r.top.length){var k=el('p',r.top.length>1?'Zeltā iezīmēti kopīgie senči.':r.steps.some(function(s,n){return s.top&&n&&n<r.steps.length-1})?'Zeltā iezīmēts kopīgais sencis.':'');k.className='sik';out.append(ol);if(k.textContent)out.append(k)}else out.append(ol);
+}
+function openRadi(id){var a=me||vp;if(a===id)a=null;ra.set(a,true);rb.set(id||null,true);kinship();openLog($('radi'));if(!a)ra.focus();else if(!id)rb.focus()}
+/* Tuvākās dzimšanas dienas pirmās. */
+function birthdays(now){
+ var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),r=[];
+ P.forEach(function(v,id){var d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v.p.dt||'');if(!d||(v.p.y||'')[0]!=='*')return;var n=new Date(t.getFullYear(),d[2]-1,+d[3]);if(n<t)n=new Date(t.getFullYear()+1,d[2]-1,+d[3]);r.push({id:id,next:n,age:n.getFullYear()-d[1],days:Math.round((n-t)/864e5),year:d[1]})});
+ return r.sort(function(a,b){return a.next-b.next||collator.compare(nameOf(a.id),nameOf(b.id))});
+}
+function openDienas(){
+ var box=$('dz'),all=birthdays(new Date()),last=-1,ul;box.replaceChildren();
+ all.forEach(function(b){
+  if(b.next.getMonth()!==last){last=b.next.getMonth();box.append(el('h3',MEN[last][0].toUpperCase()+MEN[last].slice(1)));ul=el('ul');box.append(ul)}
+  var li=el('li'),when=el('span',b.next.getDate()+'.'),c=chip(b.id),s=c.querySelector('small')||el('small');when.className='datums';
+  s.textContent=(b.days===0?'Šodien':b.days===1?'Rīt':NED[b.next.getDay()][0].toUpperCase()+NED[b.next.getDay()].slice(1))+' · '+(b.age%10===1&&b.age%100!==11?b.age+' gads':b.age+' gadi')+(b.days>1&&b.days<31?' · pēc '+b.days+(b.days%10===1&&b.days!==11?' dienas':' dienām'):'');
+  if(!s.parentNode)c.lastChild.append(s);if(b.days<2)li.className='driz';li.append(when,c);ul.append(li)});
+ $('dz-ics').hidden=!all.length;openLog($('dienas'));
+}
+$('dz-ics').onclick=function(){
+ var two=function(n){return('0'+n).slice(-2)},r=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dzimtas koks//LV','CALSCALE:GREGORIAN'];
+ birthdays(new Date()).forEach(function(b){var d=b.next,e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),f=function(x){return x.getFullYear()+two(x.getMonth()+1)+two(x.getDate())};
+  r.push('BEGIN:VEVENT','UID:'+b.year+f(d).slice(4)+'-'+r.length+'@dzimtas-koks','DTSTAMP:'+f(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(e),'RRULE:FREQ=YEARLY','SUMMARY:'+split(P.get(b.id).p).name.replace(/[,;\\]/g,'\\$&')+' – dzimšanas diena','DESCRIPTION:Dzimšanas gads '+b.year,'TRANSP:TRANSPARENT','END:VEVENT')});
+ r.push('END:VCALENDAR');var a=el('a');a.href=URL.createObjectURL(new Blob([r.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download='dzimsanas-dienas.ics';document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4e4);
+};
+$('dz-trukst').onclick=function(){$('dienas').close();openLabot(me,3)};
+/* Ziņa Tomam: lapa pati neko nesūta, tikai sagatavo tekstu e-pastam vai citai lietotnei. */
+var KINDS=['Labot kļūdu','Pastāstīt vairāk','Pievienot bildi','Dzimšanas diena','Jauns radinieks'],about=null,kind=0;
+KINDS.forEach(function(t,n){var b=el('button',t);b.type='button';b.setAttribute('role','radio');b.onclick=function(){kind=n;fixText()};$('lb-veidi').append(b)});
+function fixText(){
+ Array.from($('lb-veidi').children).forEach(function(b,n){b.setAttribute('aria-checked',String(n===kind))});
+ var p=about&&P.get(about).p,who=p?p.n+(p.y?' ('+p.y.replace(/^\*/,'dz. ')+')':''):'',text=$('lb-teksts').value.trim(),from=$('lb-vards').value.trim(),
+  body=[KINDS[kind]+(who?': '+who:''),'',text||'…','',from?'No: '+from:'',kind===2?'(Bildi pievienoju šai ziņai.)':''].filter(function(x,i,a){return x||a[i-1]}).join('\n');
+ $('lb-epasts').href='mailto:'+(UNITS.mail||'')+'?subject='+encodeURIComponent('Dzimtas koks: '+(p?split(p).name:KINDS[kind].toLowerCase()))+'&body='+encodeURIComponent(body);$('lb-ok').textContent='';return body;
+}
+function openLabot(id,k){about=id&&P.has(id)?id:null;kind=k||0;$('lb-par').textContent=about?'Par cilvēku: '+nameOf(about):'Par koku kopumā vai kādu, kura te vēl nav.';$('lb-teksts').value='';if(!$('lb-vards').value&&me)$('lb-vards').value=split(P.get(me).p).name;fixText();openLog($('labot'))}
+$('lb-teksts').oninput=$('lb-vards').oninput=fixText;$('lb-dalit').hidden=!navigator.share;
+$('lb-dalit').onclick=function(){navigator.share({title:'Dzimtas koks',text:fixText()}).catch(function(){})};
+$('lb-kopet').onclick=function(){var t=fixText(),ok=function(){$('lb-ok').textContent='Teksts nokopēts. Ielīmē to ziņā Tomam.'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){$('lb-ok').textContent='Neizdevās nokopēt. Nosūti e-pastā.'});};
+$('p-radi').onclick=function(){openRadi(vp&&vp!==me?vp:null)};$('p-dienas').onclick=openDienas;$('p-labot').onclick=function(){closePanel();openLabot(null,4)};
 
 /* ---------- zīmētais koks ---------- */
 (function(){
@@ -618,7 +693,7 @@ tap(pw,'.card,.ftog',function(n){
 
 /* ---------- sākums ---------- */
 $('skaits').textContent=plural(P.size,'cilvēks','cilvēki')+' · '+plural(MAXG+1,'paaudze','paaudzes');
-window.KOKS={choose:choose,show:show,fit:fit,home:home,state:function(){return{mode:mode,me:me,vp:vp,up:Array.from(up),down:Array.from(down),kin:Array.from(kin),scale:ps,w:PW,h:PH}},families:families,plan:function(){return plan}};
+window.KOKS={choose:choose,show:show,fit:fit,home:home,state:function(){return{mode:mode,me:me,vp:vp,up:Array.from(up),down:Array.from(down),kin:Array.from(kin),scale:ps,w:PW,h:PH}},families:families,rad:RAD,birthdays:birthdays,plan:function(){return plan}};
 var saved=stored(),hash=location.hash;if(saved&&P.has(saved))me=saved;
 if(me)setPerson(me);
 if(me||/koks|visi/.test(hash)){closeStart();show(/koks/.test(hash)?'drawn':/visi/.test(hash)||!(up.size||down.size)?'all':'mine')}

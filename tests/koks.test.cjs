@@ -118,6 +118,24 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       // Katru zaru aizver atsevišķi: palikušajiem līnijas nedrīkst pārtrūkt. (Otrs vecāks drīkst būt aizvērtajā zarā.)
       if (name === 'dators') for (const k of await page.$$eval('.ftog', n => n.map(x => x.dataset.t))) { await page.evaluate(k => document.querySelector('.ftog[data-t="' + k + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })), k); const r = await page.evaluate(inspect); assert.ok(r.cards < people.length, 'zars neaizveras'); clean({ ...r, lone: 0 }); await page.click('#more'); await page.click('#pall'); }
 
+      // Radniecība: abi virzieni pareizi, ceļš sākas un beidzas ar izvēlētajiem. Dzimšanas dienas sakārtotas, ziņas poga strādā.
+      const extra = await page.evaluate(() => {
+        const K = window.KOKS, f = K.families.filter(x => x.parents.length === 2 && x.kids.length > 1), bad = [];
+        const sex = id => { for (const g of window.UNITS.g) for (const p of [g.c, ...g.u.map(u => u.sp)]) if (p && p.id === id) return p.x || ''; return ''; };
+        for (const x of f) { const [a, b] = x.kids, r = K.rad.find(a, b), up = K.rad.find(a, x.parents[0]);
+          if (!r || r.kind !== 'blood' || (sex(b) && !/^(brālis|māsa)$/.test(r.b[0])) || r.steps[0].id !== a || r.steps[r.steps.length - 1].id !== b) bad.push(['brāļi', a, b, r && r.b]);
+          if (sex(x.parents[0]) && !/^(tēvs|māte)$/.test(up.b[0])) bad.push(['vecāks', a, up.b]); }
+        const days = K.birthdays(new Date(2027, 1, 1));
+        return { bad, n: f.length, days: days.length, sorted: days.every((d, i) => !i || days[i - 1].next <= d.next), today: days.filter(d => d.days < 0 || d.days > 366).length };
+      });
+      assert.deepEqual(extra.bad, []); assert.ok(extra.n > 20 && extra.days > 5 && extra.sorted && !extra.today, 'dzimšanas dienas');
+      for (const [button, dialog] of [['#p-radi', '#radi'], ['#p-dienas', '#dienas'], ['#p-labot', '#labot']]) {
+        await page.click('#more'); await page.click(button); assert.ok(await page.$eval(dialog, d => d.open), dialog + ' neatveras');
+        assert.ok(await page.$eval(dialog, d => d.scrollWidth <= d.clientWidth + 1), dialog + ' ir par platu');
+        if (dialog === '#labot') assert.match(await page.getAttribute('#lb-epasts', 'href'), /^mailto:[^?@]+@[^?]+\?subject=/);
+        await page.click(dialog + ' [data-x]');
+      }
+
       // Meklēšana atrod cilvēku un pēc tam atgriež iepriekšējo skatu.
       await page.click('#tb0'); await page.fill('#q', loner.n); await page.waitForSelector('.card.cur'); assert.equal(await page.locator('.card.cur').getAttribute('data-id'), loner.id); await page.fill('#q', ''); await page.waitForFunction(() => KOKS.state().mode === 'mine');
 
