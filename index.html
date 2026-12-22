@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Dzimtas koks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Crect width='46' height='46' rx='10' fill='%23f3eadb'/%3E%3Cpath d='M12 34 31.500 14.500 39 22M34 34 14.500 14.500 7 22' fill='none' stroke='%238a5a1e' stroke-width='4.600'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#f3eadb;--ink:#2a2216;--ink2:#54482f;--mut:#6a5d46;--acc:#8a5a1e}
 *{box-sizing:border-box}
@@ -30,7 +31,7 @@ button[disabled]{opacity:.55;cursor:default}
 <body>
 <div class="raksts" aria-hidden="true"></div>
 <main class="box">
-  <svg width="44" height="44" viewBox="0 0 46 46" aria-hidden="true"><path d="M23 4 L26.2 18.6 L41 15.4 L29.4 23 L41 30.6 L26.2 27.4 L23 42 L19.8 27.4 L5 30.6 L16.6 23 L5 15.4 L19.8 18.6 Z" fill="none" stroke="#a8763c" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <svg width="56" height="56" viewBox="0 0 46 46" aria-hidden="true"><path d="M9 37 35 11 44 20M37 37 11 11 2 20" fill="none" stroke="#8a5a1e" stroke-width="5" stroke-linejoin="miter"/></svg>
   <h1>Dzimtas koks</h1>
   <p>Privāta ģimenes lapa. Paroli jautā Tomam.</p>
   <form id="f">
@@ -50,7 +51,7 @@ var KEY='dzg-pw',cached=null;
 function say(t,e){msg.textContent=t;msg.className='msg'+(e?' err':'')}
 function prog(p){bar.style.display='block';fill.style.width=(p*100).toFixed(0)+'%'}
 function get(){return new Promise(function(res,rej){var x=new XMLHttpRequest();
- x.open('GET','kniga.enc?v=4eabfe25b554');x.responseType='arraybuffer';
+ x.open('GET','kniga.enc?v=7bed19e529f0');x.responseType='arraybuffer';
  x.onprogress=function(e){if(e.lengthComputable)prog(e.loaded/e.total*.75)};
  x.onload=function(){x.status<400?res(x.response):rej(new Error('net'))};
  x.onerror=function(){rej(new Error('net'))};x.send()})}

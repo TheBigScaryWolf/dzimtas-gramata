@@ -33,6 +33,9 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 #kas i{display:inline-block;width:22px;height:3px;border-radius:2px;background:var(--gold);vertical-align:middle;margin-right:7px}
 #kas button{border:0;background:none;padding:4px 0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 
+/* zem galvenes koks izgaist, lai kartītes nejaucas ar joslu */
+@media(max-width:1239px){#bar::before{content:"";position:absolute;inset:0 0 -46px 0;z-index:-1;background:linear-gradient(var(--bg) 88%,rgba(243,234,219,0));pointer-events:none}#kas{z-index:31}}
+
 /* laukums */
 .view{position:fixed;inset:0;display:none}.view.on{display:block}
 #wrap,#pwrap{position:fixed;inset:0;cursor:grab;touch-action:none;overflow:hidden}
@@ -179,5 +182,5 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 }
 @media(min-width:761px){.tel{display:none!important}}
 @media(min-width:1240px){#kas{z-index:31;top:12px;left:590px;max-width:calc(100vw - 890px);height:36px;border-color:transparent;background:rgba(251,247,238,.8);white-space:nowrap;overflow:hidden}}
-@media(max-width:1080px) and (min-width:761px){#ttl i,#mark{display:none}#views button{padding:0 11px}#find{max-width:200px}}
+@media(max-width:1080px) and (min-width:761px){#ttl i{display:none}#views button{padding:0 11px}#find{max-width:200px}}
 @media(max-height:560px){#sakums .kermenis{padding-top:12px}#sakums svg{display:none}}
