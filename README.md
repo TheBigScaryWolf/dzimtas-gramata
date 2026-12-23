@@ -10,6 +10,7 @@ Paroli izsniedz īpašnieks.
 | --- | --- |
 | `index.html` | Paroles lapa. Atšifrē `kniga.enc` un atver to. |
 | `kniga.enc` | Šifrēta lapa ar visiem datiem: `dati` (cilvēki un ģimenes), `portreti`, `arhivs` (pieraksti un bildes), zīmētais koks. |
+| `b/*.enc` | Bildes, katra savā šifrētā failā (12 baitu iv + AES-256-GCM). Atslēga `ba` ir blokā `dati`. Pārlūks ielādē tikai tās, kuras skatās. |
 | `koks.js` | Koka kods: sākuma ekrāns, skati, meklēšana, kartītes. Bez datiem. |
 | `izkartojums.js` | Kartīšu vietas aprēķins. |
 | `koks.css` | Izskats. |

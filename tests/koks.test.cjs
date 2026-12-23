@@ -63,6 +63,10 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
   const U = JSON.parse(inner.match(/id="dati">(.*?)<\/script>/s)[1]), people = U.g.flatMap(g => [g.c, ...g.u.filter(u => u.sp).map(u => u.sp)]);
   assert.equal(new Set(people.map(p => p.id)).size, people.length, 'dubults ID datos');
   const ARCH = JSON.parse(inner.match(/id="arhivs">(.*?)<\/script>/s)[1]).people; Object.entries(ARCH).forEach(([i, v]) => assert.equal(U.marks[i] || 0, (v.photos.length ? 1 : 0) | (v.notes.length ? 2 : 0) | (v.books ? 4 : 0), 'zīmīte neatbilst kartītei'));
+  // Bildes: katrs šifrētais fails atšifrējas un ir attēls, neviens fails nav lieks, un nešifrētu bilžu repozitorijā nav.
+  const bkey = Buffer.from(U.ba, 'base64'), refs = new Map(Object.values(ARCH).flatMap(v => v.photos).map(x => [x.b, x])); assert.ok(refs.size > 100);
+  for (const [b, x] of refs) { assert.match(b, /^[a-f0-9]{24}$/); const raw = fs.readFileSync(path.join(root, 'b', b + '.enc')), d = require('node:crypto').createDecipheriv('aes-256-gcm', bkey, raw.subarray(0, 12)); d.setAuthTag(raw.subarray(-16)); const im = Buffer.concat([d.update(raw.subarray(12, -16)), d.final()]); assert.ok(['ffd8', '8950', '5249'].includes(im.subarray(0, 2).toString('hex')) && x.w > 0 && x.h > 0, 'bilde'); }
+  assert.deepEqual(fs.readdirSync(path.join(root, 'b')).sort(), [...refs.keys()].map(b => b + '.enc').sort());
 
   // Atklātajos failos nedrīkst būt neviena radinieka vārda, ID vai paroles.
   const open = fs.readdirSync(root, { recursive: true }).map(String).filter(f => !f.startsWith('.git') && /\.(html|js|cjs|css|md|txt)$/.test(f));
@@ -131,6 +135,14 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       const texts = await page.evaluate(() => { const o = []; for (const v of Object.values(JSON.parse(document.getElementById('arhivs').textContent).people)) { o.push(...(v.notes || []), ...(v.photos || []).map(x => x.caption || '')); } o.push(...Object.values(window.UNITS.yn || {})); return o; });
       assert.ok(texts.length > 100 && !texts.some(t => /\bgeni\b|\[koks\]|@@|^#/i.test(t)), 'tekstos palikušas tehniskas atsauces');
       assert.deepEqual(extra.bad, []); assert.ok(extra.n > 20 && extra.days > 5 && extra.sorted && !extra.today, 'dzimšanas dienas');
+      // Bildes kartītē ielādējas, un lielajā skatā var pāršķirt uz nākamo.
+      const many = Object.entries(ARCH).sort((a, b) => b[1].photos.length - a[1].photos.length)[0][0];
+      await page.evaluate(id => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); KOKS.show(id); }, many); await page.waitForTimeout(500);
+      await page.evaluate(id => document.querySelector('.card[data-id="' + id + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })), many);
+      await page.locator('#person-photos img').first().scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('#person-photos img').naturalWidth > 0);
+      await page.locator('#person-photos button').first().click(); await page.waitForFunction(() => document.querySelector('#foto-in img').naturalWidth > 0);
+      const cap = await page.innerText('#foto-cap'); await page.click('#foto-uz'); assert.notEqual(await page.innerText('#foto-cap'), cap); await page.waitForFunction(() => document.querySelector('#foto-in img').naturalWidth > 0);
+      await page.click('#foto-x'); await page.click('#person-close'); await page.evaluate(id => KOKS.show(id), home.id); await page.waitForTimeout(400);
       // Kapavietu karte: katrs punkts atver savu sadaļu, neviens uzraksts neiziet ārpus kartes, visi cilvēki ir kokā.
       const graves = await page.evaluate(() => {
         KOKS.kapi(); const map = document.getElementById('karte').getBoundingClientRect(), bad = [], ids = new Set(UNITS.g.flatMap(g => [g.c, ...g.u.map(u => u.sp)]).filter(Boolean).map(p => p.id));

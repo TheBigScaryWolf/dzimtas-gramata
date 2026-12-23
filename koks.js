@@ -563,10 +563,10 @@ function openCard(p){
  (a&&a.notes||[]).forEach(function(t){if(typeof t==='string'&&t.trim())notes.append(noteEl(t))});
  var kaps=$('person-kaps'),kv=graveEl(id);kaps.replaceChildren();if(kv)kaps.append(kv);
  var src=UNITS.yn&&UNITS.yn[id];if(src){src=el('p',src);src.className='avots';notes.append(src)}
- (a&&a.photos||[]).forEach(function(f){
-  if(!f||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.src||''))return;
-  var fig=el('figure'),b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label','Atvērt lielāku: '+(f.caption||title.textContent));im.src=f.src;im.alt=f.caption||title.textContent;im.loading='lazy';
-  b.onclick=function(){var box=$('foto-in');box.classList.remove('big');box.firstElementChild.src=f.src;box.firstElementChild.alt=im.alt;$('foto-cap').textContent=f.caption||'';photo.showModal()};
+ var fotos=[];(a&&a.photos||[]).forEach(function(f){
+  if(!f||!(/^[a-f0-9]{24}$/.test(f.b||'')||/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.src||'')))return;
+  var fig=el('figure'),b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label','Atvērt lielāku: '+(f.caption||title.textContent));im.alt=f.caption||title.textContent;if(f.w&&f.h)im.style.aspectRatio=f.w+'/'+f.h;fotos.push(f);lazy(im,f);
+  b.onclick=function(){openFoto(fotos,fotos.indexOf(f))};
   b.append(im);fig.append(b);if(f.caption)fig.append(el('figcaption',f.caption));photos.append(fig)});
  photos.hidden=!photos.children.length;
  $('person-archive-status').textContent=!id?'Šo ierakstu nevarēja droši sasaistīt ar pilno koku.':notes.children.length||photos.children.length||bk.children.length||kv?'':'Bilžu un pierakstu šajā kartītē vēl nav.';
@@ -584,6 +584,10 @@ function openCard(p){
 function outside(d){d.addEventListener('click',function(e){if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})}
 outside(card);$('person-close').onclick=function(){card.close()};$('foto-x').onclick=function(){photo.close()};
 $('foto-in').onclick=function(){this.classList.toggle('big')};
+$('foto-ag').onclick=function(){stepFoto(-1)};$('foto-uz').onclick=function(){stepFoto(1)};
+photo.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')stepFoto(-1);if(e.key==='ArrowRight')stepFoto(1)});
+(function(){var x0=null,y0=0;photo.addEventListener('touchstart',function(e){x0=e.touches.length===1&&!$('foto-in').classList.contains('big')?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+photo.addEventListener('touchend',function(e){if(x0===null||flist.length<2)return;var t=e.changedTouches[0],dx=t.clientX-x0;if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(t.clientY-y0))stepFoto(dx<0?1:-1);x0=null})})();
 function tap(surface,selector,run){
  var from=null,moved=false;
  surface.addEventListener('pointerdown',function(e){if(e.isPrimary)moved=false;else moved=true;from={x:e.clientX,y:e.clientY,id:e.pointerId}},true);
@@ -654,6 +658,23 @@ $('dz-ics').onclick=function(){
  r.push('END:VCALENDAR');var a=el('a');a.href=URL.createObjectURL(new Blob([r.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download='dzimsanas-dienas.ics';document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4e4);
 };
 $('dz-trukst').onclick=function(){$('dienas').close();openLabot(me,3)};
+/* Bildes stāv atsevišķos šifrētos failos; ielādē tikai tās, kuras ir redzamas. */
+var FKEY=null,FOTO=new Map(),SEE=window.IntersectionObserver?new IntersectionObserver(function(l){l.forEach(function(x){if(x.isIntersecting){SEE.unobserve(x.target);x.target.load_()}})},{rootMargin:'500px'}):null;
+function fkey(){return FKEY||(FKEY=crypto.subtle.importKey('raw',Uint8Array.from(atob(UNITS.ba),function(c){return c.charCodeAt(0)}),'AES-GCM',false,['decrypt']))}
+function bilde(f){
+ if(f.src)return Promise.resolve(f.src);
+ var p=FOTO.get(f.b);if(p)return p;
+ p=Promise.all([fkey(),fetch('b/'+f.b+'.enc').then(function(r){if(!r.ok)throw Error('net');return r.arrayBuffer()})]).then(function(x){return crypto.subtle.decrypt({name:'AES-GCM',iv:x[1].slice(0,12)},x[0],x[1].slice(12))}).then(function(b){return URL.createObjectURL(new Blob([b],{type:f.t}))});
+ FOTO.set(f.b,p);p.catch(function(){FOTO.delete(f.b)});return p;
+}
+function lazy(im,f){im.load_=function(){im.classList.remove('nav');bilde(f).then(function(u){im.src=u},function(){im.classList.add('nav')})};SEE?SEE.observe(im):im.load_()}
+var flist=[],fpos=0;
+function openFoto(list,n){flist=list;stepFoto(n-fpos);if(!photo.open)photo.showModal()}
+function stepFoto(d){
+ var f=flist[fpos=(fpos+d+flist.length)%flist.length],box=$('foto-in'),im=box.firstElementChild,at=fpos;box.classList.remove('big');im.removeAttribute('src');im.alt=f.caption||'';
+ $('foto-cap').textContent=(f.caption||'')+(flist.length>1?' ('+(fpos+1)+' no '+flist.length+')':'');$('foto-ag').hidden=$('foto-uz').hidden=flist.length<2;
+ bilde(f).then(function(u){if(at===fpos&&flist[at]===f)im.src=u},function(){if(at===fpos)$('foto-cap').textContent='Bildi neizdevās ielādēt. Pārbaudi internetu un atver to vēlreiz.'});
+}
 /* Kapavietas: kartītē viena sadaļa, izvēlnē karte ar visām kapsētām. */
 var KP=UNITS.kapi,kapOf=new Map();KP.p.forEach(function(k){kapOf.set(k.i,k)});
 function away(href,text,label){var a=el('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label+' (atveras jaunā cilnē)');return a}
