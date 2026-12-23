@@ -412,7 +412,7 @@ function say(){
  var chip=$('viewpoint-open');avatar(chip.firstElementChild,vp);chip.lastElementChild.textContent=vp?split(P.get(vp).p).name:'Atrodi sevi';
  chip.setAttribute('aria-label',vp?'Izvēlēts: '+nameOf(vp)+'. Nomainīt cilvēku':'Atrodi sevi kokā');
 }
-function initials(id){return split(P.get(id).p).name.split(/\s+/).filter(function(w){return /^\p{Lu}/u.test(w)}).map(function(w){return w[0]}).filter(function(w,i,a){return i===0||i===a.length-1}).join('')}
+function initials(id){var n=split(P.get(id).p).name;return /nav (zinām|norādīt)/.test(n)?'?':n.split(/\s+/).filter(function(w){return /^\p{Lu}/u.test(w)}).map(function(w){return w[0]}).filter(function(w,i,a){return i===0||i===a.length-1}).join('')}
 /* Pusbrālis vai pusmāsa: kopīgs tikai viens no vecākiem. */
 function half(k){var m=parents.get(vp),h=parents.get(k),n=0;m.forEach(function(p){if(h.has(p))n++});return n===1&&(m.size>1||h.size>1)}
 function tally(){
