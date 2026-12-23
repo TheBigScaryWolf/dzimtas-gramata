@@ -550,7 +550,7 @@ function booksEl(list){
  var box=el('section'),ul=el('ul');box.append(el('h3',list.every(function(x){return x.k==='r'})?'Publikācijas':'Grāmatas un publikācijas'),ul);
  list.forEach(function(x){
   var li=el('li');li.className='gramata';li.append(el('cite',x.t),', '+x.y+'. '+x.d+(x.s?' '+x.s+'.':''));
-  if(/^https:\/\//.test(x.u||'')){var a=el('a',x.free?'Lasīt':'Avots');a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',a.textContent+': '+x.t+' (atveras jaunā cilnē)');li.append(' ',a)}
+  if(/^https:\/\//.test(x.u||'')){var a=el('a',x.a||(x.free?'Lasīt':'Avots'));a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',a.textContent+': '+x.t+' (atveras jaunā cilnē)');li.append(' ',a)}
   ul.append(li)});
  return box;
 }
@@ -561,6 +561,7 @@ function openCard(p){
  var tie=id&&me&&me!==id?RAD.find(me,id):null;$('person-kin').textContent=tie&&tie.b?'Tev: '+tie.b[0]:'';
  var notes=$('person-notes'),photos=$('person-photos'),rel=$('person-relations'),bk=$('person-books');notes.replaceChildren();bk.replaceChildren();if(a&&a.books&&a.books.length)bk.append(booksEl(a.books));photos.replaceChildren();rel.replaceChildren();
  (a&&a.notes||[]).forEach(function(t){if(typeof t==='string'&&t.trim())notes.append(noteEl(t))});
+ var kaps=$('person-kaps'),kv=graveEl(id);kaps.replaceChildren();if(kv)kaps.append(kv);
  var src=UNITS.yn&&UNITS.yn[id];if(src){src=el('p',src);src.className='avots';notes.append(src)}
  (a&&a.photos||[]).forEach(function(f){
   if(!f||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.src||''))return;
@@ -568,7 +569,7 @@ function openCard(p){
   b.onclick=function(){var box=$('foto-in');box.classList.remove('big');box.firstElementChild.src=f.src;box.firstElementChild.alt=im.alt;$('foto-cap').textContent=f.caption||'';photo.showModal()};
   b.append(im);fig.append(b);if(f.caption)fig.append(el('figcaption',f.caption));photos.append(fig)});
  photos.hidden=!photos.children.length;
- $('person-archive-status').textContent=!id?'Šo ierakstu nevarēja droši sasaistīt ar pilno koku.':notes.children.length||photos.children.length||bk.children.length?'':'Bilžu un pierakstu šajā kartītē vēl nav.';
+ $('person-archive-status').textContent=!id?'Šo ierakstu nevarēja droši sasaistīt ar pilno koku.':notes.children.length||photos.children.length||bk.children.length||kv?'':'Bilžu un pierakstu šajā kartītē vēl nav.';
  var bros=new Map([[id,new Set()]]);(parents.get(id)||[]).forEach(function(p){(children.get(p)||[]).forEach(function(k){if(k!==id)bros.get(id).add(k)})});
  [['Vecāki',parents],['Brāļi un māsas',bros],['Partneri',partners],['Bērni',children]].forEach(function(k){
   var ids=Array.from(k[1].get(id)||[]);if(!ids.length)return;var box=el('div');box.className='pc-links';box.append(el('h3',ids.length===1&&k[0]==='Bērni'?'Bērns':ids.length===1&&k[0]==='Partneri'?'Partneris':k[0]));
@@ -605,8 +606,8 @@ function sexOf(id){return P.get(id).p.x||''}
 var RAD=window.RADNIECIBA({parents:ids(parents),children:ids(children),partners:ids(partners),sex:sexOf});
 function born(p){var d=p.dt.split('-');return(p.x==='F'?'Dzimusi ':'Dzimis ')+d[0]+'. gada '+(+d[2])+'. '+MENI[d[1]-1]}
 function openLog(d){closePanel();if(!d.open)d.showModal();d.scrollTop=0;d.querySelector('h2').focus()}
-['radi','dienas','labot'].forEach(function(i){var d=$(i);outside(d);d.querySelector('[data-x]').onclick=function(){d.close()}});
-function chip(id,cls){var b=el('button'),a=el('span'),t=el('span'),y=P.get(id).p;b.type='button';b.className='cilv'+(cls?' '+cls:'');a.className='ava';avatar(a,id);t.append(el('strong',nameOf(id)));if(y.y)t.append(el('small',y.y.replace(/^\*/,'dz. ')));b.append(a,t);b.onclick=function(){$('radi').close();$('dienas').close();openCard(P.get(id).p)};return b}
+['radi','dienas','kapi','labot'].forEach(function(i){var d=$(i);outside(d);d.querySelector('[data-x]').onclick=function(){d.close()}});
+function chip(id,cls){var b=el('button'),a=el('span'),t=el('span'),y=P.get(id).p;b.type='button';b.className='cilv'+(cls?' '+cls:'');a.className='ava';avatar(a,id);t.append(el('strong',nameOf(id)));if(y.y)t.append(el('small',y.y.replace(/^\*/,'dz. ')));b.append(a,t);b.onclick=function(){$('radi').close();$('dienas').close();$('kapi').close();openCard(P.get(id).p)};return b}
 /* Lauks, kurā ieraksta vārdu un izvēlas cilvēku. */
 function picker(box,label,done){
  var id=null,l=el('label',label),i=el('input'),u=el('ul');i.type='search';i.id=box.id+'-i';l.htmlFor=i.id;i.placeholder='Vārds un uzvārds';i.autocomplete='off';i.spellcheck=false;box.append(l,i,u);
@@ -653,6 +654,54 @@ $('dz-ics').onclick=function(){
  r.push('END:VCALENDAR');var a=el('a');a.href=URL.createObjectURL(new Blob([r.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download='dzimsanas-dienas.ics';document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4e4);
 };
 $('dz-trukst').onclick=function(){$('dienas').close();openLabot(me,3)};
+/* Kapavietas: kartītē viena sadaļa, izvēlnē karte ar visām kapsētām. */
+var KP=UNITS.kapi,kapOf=new Map();KP.p.forEach(function(k){kapOf.set(k.i,k)});
+function away(href,text,label){var a=el('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label+' (atveras jaunā cilnē)');return a}
+function graveEl(id){
+ var k=id&&kapOf.get(id);if(!k||k.s==='n')return null;
+ var pl=KP.pl[k.k],box=el('section'),with_=k.v?KP.p.filter(function(o){return o!==k&&o.k===k.k&&o.v===k.v}).map(function(o){return split(P.get(o.i).p).name}):[],foot=el('p'),go=el('button','Rādīt kartē');
+ box.append(el('h3',k.s==='d'?'Draudzes kapsēta':'Kapavieta'));
+ box.append(el('p',(k.s==='t'?'Visticamāk, ':'')+pl.n+(pl.n.indexOf(pl.v)<0?', '+pl.v:'')+(k.v?'. '+k.v[0].toUpperCase()+k.v.slice(1):'')+'.'+(k.s==='d'?' Pats kaps nav zināms.':'')));
+ [k.z,k.s==='d'?pl.z:'',with_.length?'Tajā pašā kapavietā: '+with_.join(', ')+'.':''].forEach(function(t){if(t)box.append(el('p',t))});
+ foot.className='saites';go.type='button';go.onclick=function(){card.close();openKapi(k.k)};foot.append(go);
+ if(k.u)foot.append(away(k.u,'Kapsētas ieraksts','Kapsētas ieraksts: '+nameOf(id)));box.append(foot);return box;
+}
+function kapPlace(key){
+ var pl=KP.pl[key],all=KP.p.filter(function(k){return k.k===key}),box=el('section'),h=el('h4',pl.n),s=el('p',pl.v),by=new Map();
+ box.className='kvieta';box.dataset.k=key;h.tabIndex=-1;s.className='sik';box.append(h,s);
+ if(pl.la!=null)s.append(' · ',away('https://www.google.com/maps/search/?api=1&query='+pl.la+','+pl.lo,'Atvērt Google kartē','Atvērt Google kartē: '+pl.n));
+ if(pl.l||pl.g){var up2=el('button','Uz karti');up2.type='button';up2.className='uzk';up2.onclick=function(){$('karte').scrollIntoView({block:'center'});var q=$('karte').querySelector('.on');if(q)q.focus({preventScroll:true})};s.append(up2)}
+ if(pl.z)box.append(Object.assign(el('p',pl.z),{className:'sik'}));
+ all.forEach(function(k){var g=k.s==='d'?'d':k.s==='n'?'n':k.v||'?';if(!by.has(g))by.set(g,[]);by.get(g).push(k)});
+ by.forEach(function(list,g){
+  var u=el('div'),into=box;u.className='kl';
+  if(g==='d'){into=el('details');into.append(el('summary',plural(list.length,'sencis','senči')+', kapa vieta nav zināma'));box.append(into)}
+  else box.append(Object.assign(el('p',g==='n'?'Šeit miris vai apglabāts, kapa vieta nav zināma':g==='?'?'Vieta kapsētā vēl nav zināma':g[0].toUpperCase()+g.slice(1)),{className:'kvt'}));
+  list.forEach(function(k){var c=chip(k.i,up.has(k.i)?'top':''),m=c.querySelector('small'),t=k.s==='t'?'visticamāk':k.s==='p'?'piemiņas ieraksts':'';if(t){if(!m){m=el('small');c.lastChild.append(m)}m.textContent+=(m.textContent?' · ':'')+t}u.append(c)});into.append(u)});
+ return box;
+}
+function openKapi(key){
+ var map=$('karte'),list=$('kp'),K=KP.karte,known=function(k){return KP.p.some(function(p){return p.k===k&&p.s!=='d'&&p.s!=='n'})},n=function(f){return KP.p.filter(f).length};
+ var good=n(function(p){return p.s!=='d'&&p.s!=='n'}),par=n(function(p){return p.s==='d'});
+ $('kp-ievads').textContent='Te ir '+plural(good,'cilvēks','cilvēki')+', kuru kapsēta ir zināma, un '+plural(par,'senāks radinieks','senāki radinieki')+', kuriem zināma tikai draudze. Pieskaries vietai kartē.';
+ map.innerHTML='<svg viewBox="0 0 '+K.w+' '+K.h+'" aria-hidden="true"><path class="cit" d="'+K.cit+'"/><path class="lv" d="'+K.lv+'"/><path class="ez" d="'+K.ezeri+'"/><path class="up" d="'+K.upes+'"/><g class="ause" transform="translate(50 96)"><path d="M0-34 10-10 34 0 10 10 0 34-10 10-34 0-10-10ZM-20-20-10-10M20-20 10-10M-20 20-10 10M20 20 10 10"/></g><text x="50" y="50" text-anchor="middle">Z</text></svg>';
+ Object.keys(KP.pl).forEach(function(k){
+  var pl=KP.pl[k];if(!pl.l)return;var set=Object.keys(KP.pl).filter(function(o){return o===k||KP.pl[o].g===k}),c=n(function(p){return set.indexOf(p.k)>=0}),b=el('button');
+  b.type='button';b.className='kvp m-'+pl.m+(set.some(known)?' zin':'');b.dataset.k=k;b.style.left=pl.x+'%';b.style.top=pl.y+'%';b.append(el('i',String(c)),el('span',pl.l));b.setAttribute('aria-label',pl.l+': '+plural(c,'cilvēks','cilvēki'));
+  b.onclick=function(){kapGo(k)};map.append(b)});
+ list.replaceChildren();
+ var keys=Object.keys(KP.pl),there=function(k){return KP.pl[k].l||KP.pl[k].g};
+ [['Zināmās kapavietas',keys.filter(function(k){return there(k)&&known(k)})],['Draudžu kapsētas',keys.filter(function(k){return there(k)&&!known(k)})],['Ārpus Latvijas',keys.filter(function(k){return!there(k)})]].forEach(function(g){list.append(el('h3',g[0]));g[1].forEach(function(k){list.append(kapPlace(k))})});
+ var miss=KP.nav.filter(function(i){return P.has(i)}).sort(function(a,b){return up.has(b)-up.has(a)||collator.compare(nameOf(a),nameOf(b))}),d=el('details'),u=el('div'),b=el('button','Pastāstīt, kur kāds apglabāts');
+ list.append(el('h3','Kaps vēl nav atrasts'));d.append(el('summary',plural(miss.length,'cilvēks','cilvēki')));u.className='kl';miss.forEach(function(i){u.append(chip(i,up.has(i)?'top':''))});d.append(u);b.type='button';b.className='btn';b.onclick=function(){$('kapi').close();openLabot(null,1)};
+ var w=el('p');w.append(b);list.append(d,w);if(up.size)list.append(Object.assign(el('p','Zeltā iezīmēti izvēlētā cilvēka tiešie senči: '+split(P.get(vp).p).name+'.'),{className:'sik'}));
+ openLog($('kapi'));if(key)kapGo(KP.pl[key].g&&key||key);
+}
+function kapGo(key){
+ var s=$('kp').querySelector('[data-k="'+key+'"]'),pin=KP.pl[key].g||key;if(!s)return;
+ $('kapi').querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});s.classList.add('on');var p=$('karte').querySelector('[data-k="'+pin+'"]');if(p)p.classList.add('on');
+ s.querySelectorAll('details').forEach(function(d){d.open=true});s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});s.querySelector('h4').focus({preventScroll:true});
+}
 /* Ziņa Tomam: lapa pati neko nesūta, tikai sagatavo tekstu e-pastam vai citai lietotnei. */
 var KINDS=['Labot kļūdu','Pastāstīt vairāk','Pievienot bildi','Dzimšanas diena','Jauns radinieks'],about=null,kind=0;
 KINDS.forEach(function(t,n){var b=el('button',t);b.type='button';b.setAttribute('role','radio');b.onclick=function(){kind=n;fixText()};$('lb-veidi').append(b)});
@@ -666,7 +715,7 @@ function openLabot(id,k){about=id&&P.has(id)?id:null;kind=k||0;$('lb-par').textC
 $('lb-teksts').oninput=$('lb-vards').oninput=fixText;$('lb-dalit').hidden=!navigator.share;
 $('lb-dalit').onclick=function(){navigator.share({title:'Dzimtas koks',text:fixText()}).catch(function(){})};
 $('lb-kopet').onclick=function(){var t=fixText(),ok=function(){$('lb-ok').textContent='Teksts nokopēts. Ielīmē to ziņā Tomam.'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){$('lb-ok').textContent='Neizdevās nokopēt. Nosūti e-pastā.'});};
-$('p-radi').onclick=function(){openRadi(vp&&vp!==me?vp:null)};$('p-dienas').onclick=openDienas;$('p-labot').onclick=function(){closePanel();openLabot(null,4)};
+$('p-radi').onclick=function(){openRadi(vp&&vp!==me?vp:null)};$('p-dienas').onclick=openDienas;$('p-kapi').onclick=function(){openKapi()};$('p-labot').onclick=function(){closePanel();openLabot(null,4)};
 
 /* ---------- zīmētais koks ---------- */
 (function(){
@@ -693,7 +742,7 @@ $('p-radi').onclick=function(){openRadi(vp&&vp!==me?vp:null)};$('p-dienas').oncl
 
 /* ---------- sākums ---------- */
 $('skaits').textContent=plural(P.size,'cilvēks','cilvēki')+' · '+plural(MAXG+1,'paaudze','paaudzes');
-window.KOKS={choose:choose,show:show,fit:fit,home:home,state:function(){return{mode:mode,me:me,vp:vp,up:Array.from(up),down:Array.from(down),kin:Array.from(kin),scale:ps,w:PW,h:PH}},families:families,rad:RAD,birthdays:birthdays,plan:function(){return plan}};
+window.KOKS={choose:choose,show:show,fit:fit,home:home,state:function(){return{mode:mode,me:me,vp:vp,up:Array.from(up),down:Array.from(down),kin:Array.from(kin),scale:ps,w:PW,h:PH}},families:families,rad:RAD,birthdays:birthdays,kapi:openKapi,plan:function(){return plan}};
 var saved=stored(),hash=location.hash;if(saved&&P.has(saved))me=saved;
 if(me)setPerson(me);
 if(me||/koks|visi/.test(hash)){closeStart();show(/koks/.test(hash)?'drawn':/visi/.test(hash)||!(up.size||down.size)?'all':'mine')}

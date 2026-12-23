@@ -131,7 +131,17 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       const texts = await page.evaluate(() => { const o = []; for (const v of Object.values(JSON.parse(document.getElementById('arhivs').textContent).people)) { o.push(...(v.notes || []), ...(v.photos || []).map(x => x.caption || '')); } o.push(...Object.values(window.UNITS.yn || {})); return o; });
       assert.ok(texts.length > 100 && !texts.some(t => /\bgeni\b|\[koks\]|@@|^#/i.test(t)), 'tekstos palikušas tehniskas atsauces');
       assert.deepEqual(extra.bad, []); assert.ok(extra.n > 20 && extra.days > 5 && extra.sorted && !extra.today, 'dzimšanas dienas');
-      for (const [button, dialog] of [['#p-radi', '#radi'], ['#p-dienas', '#dienas'], ['#p-labot', '#labot']]) {
+      // Kapavietu karte: katrs punkts atver savu sadaļu, neviens uzraksts neiziet ārpus kartes, visi cilvēki ir kokā.
+      const graves = await page.evaluate(() => {
+        KOKS.kapi(); const map = document.getElementById('karte').getBoundingClientRect(), bad = [], ids = new Set(UNITS.g.flatMap(g => [g.c, ...g.u.map(u => u.sp)]).filter(Boolean).map(p => p.id));
+        const pins = [...document.querySelectorAll('.kvp')]; let total = 0;
+        for (const pin of pins) { const r = pin.querySelector('span').getBoundingClientRect(); if (r.left < map.left || r.right > map.right || r.top < map.top || r.bottom > map.bottom) bad.push('ārpus'); total += +pin.querySelector('i').textContent; pin.click(); if (!document.querySelector('.kvieta.on')) bad.push('nav sadaļas'); }
+        for (const p of UNITS.kapi.p) if (!ids.has(p.i) || !UNITS.kapi.pl[p.k] || (p.u && !p.u.startsWith('https://'))) bad.push('ieraksts');
+        const away = UNITS.kapi.p.filter(p => !UNITS.kapi.pl[p.k].l && !UNITS.kapi.pl[p.k].g).length; document.getElementById('kapi').close();
+        return { bad, pins: pins.length, sum: total + away === UNITS.kapi.p.length };
+      });
+      assert.deepEqual(graves.bad, []); assert.ok(graves.pins > 5 && graves.sum, 'kapavietu karte');
+      for (const [button, dialog] of [['#p-radi', '#radi'], ['#p-dienas', '#dienas'], ['#p-kapi', '#kapi'], ['#p-labot', '#labot']]) {
         await page.click('#more'); await page.click(button); assert.ok(await page.$eval(dialog, d => d.open), dialog + ' neatveras');
         assert.ok(await page.$eval(dialog, d => d.scrollWidth <= d.clientWidth + 1), dialog + ' ir par platu');
         if (dialog === '#labot') assert.match(await page.getAttribute('#lb-epasts', 'href'), /^mailto:[^?@]+@[^?]+\?subject=/);
