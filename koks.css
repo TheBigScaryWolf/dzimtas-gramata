@@ -83,6 +83,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 /* koks */
 .grow{stroke:#c9b795;stroke-width:1;stroke-dasharray:3 7;opacity:.45}
 .drop{stroke:#97845f;stroke-width:var(--dw,1.7);fill:none}
+.soft{stroke:#97845f;stroke-width:var(--dw,1.7);stroke-dasharray:5 5;fill:none}.softt{font-size:11.5px;font-style:italic;fill:#7a6844}
 .mdot{fill:#97845f}
 .gcase{stroke:var(--bg);stroke-width:var(--gc,7);fill:none;stroke-linejoin:round}
 .gline{stroke:var(--gold);stroke-width:var(--gw,3.2);fill:none;stroke-linejoin:round;stroke-linecap:round}

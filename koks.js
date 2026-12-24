@@ -25,6 +25,9 @@ function family(key,ps,ks){
 }
 G.forEach(function(g){g.u.forEach(function(u,j){family(g.i+':'+j,u.sp?[g.c.id,u.sp.id]:[g.c.id],u.k.map(function(k){return k.id}))})});
 (UNITS.extra||[]).forEach(function(f,j){family('x:'+j,f.parents,f.children.filter(function(k){return !parents.has(k)}))});
+/* Radi, kuru precīza radniecība vēl nav zināma: raustīta saite starp divām kartītēm. */
+var SOFT=(UNITS.rad||[]).filter(function(r){return P.has(r.a)&&P.has(r.b)}),soft=new Map(),softHost={},softGap={};
+SOFT.forEach(function(r){link(soft,r.a,r.b);link(soft,r.b,r.a);softHost[P.get(r.b).g]=P.get(r.a).g;softGap[P.get(r.a).g]=1});
 function nameOf(id){var v=P.get(id);return v&&v.p.n||'Vārds nav norādīts'}
 function walk(id,map){var seen=new Set(),next=[id];for(var i=0;i<next.length;i++)(map.get(next[i])||[]).forEach(function(x){if(!seen.has(x)&&x!==id){seen.add(x);next.push(x)}});return seen}
 
@@ -60,8 +63,8 @@ function setPerson(id){
  // Ja redzams bērns un viens no vecākiem (radinieku laulības), rāda arī otru.
  for(var n=-1;n!==kin.size;){n=kin.size;families.forEach(function(f){var has=function(x){return kin.has(x)};if(f.kids.some(has)&&f.parents.some(has))f.parents.forEach(function(x){kin.add(x)})})}
 }
-function shownGroup(i){var p=prim[i],n=0;while(p>=0&&n++<60){if(col[p])return false;p=prim[p]}return true}
-function reveal(id){var i=P.get(id).g,n=0;i=prim[i];while(i>=0&&n++<60){col[i]=false;i=prim[i]}}
+function shownGroup(i){if(softHost[i]!=null)return shownGroup(softHost[i]);var p=prim[i],n=0;while(p>=0&&n++<60){if(col[p])return false;if(softHost[p]!=null)p=softHost[p];p=prim[p]}return true}
+function reveal(id){var i=P.get(id).g,n=0;i=prim[i];while(i>=0&&n++<60){col[i]=false;if(softHost[i]!=null)i=softHost[i];i=prim[i]}}
 
 /* ---------- izkārtojums ---------- */
 // Vieta rindā ir datos (o). Jaunam cilvēkam bez tās — blakus brālim vai māsai, citādi rindas galā.
@@ -115,7 +118,7 @@ function layout(){
   rows.forEach(function(row){row.sort(function(a,b){return place(a)-place(b)||a-b})});
  }
  seats=use;ROWS=rows;
- var w={};rows.forEach(function(row){row.forEach(function(i){w[i]=L.width(use[i]?use[i].length:byId[i].n,D)+(E&&visible(vp)&&P.get(vp).g===i?2*E:0)})});
+ var w={};rows.forEach(function(row){row.forEach(function(i){w[i]=L.width(use[i]?use[i].length:byId[i].n,D)+(E&&visible(vp)&&P.get(vp).g===i?2*E:0)+(mode==='all'&&softGap[i]&&!isMap?64:0)})});
  function off(id){return inGroup(id)+CW/2}
  var links=[];families.forEach(function(f){
   var ps=f.parents.filter(visible),ks=f.kids.filter(visible);if(!ps.length)return;
@@ -281,6 +284,8 @@ function lineSvg(exporting){
    else ps.forEach(function(p){var d=t.drops.filter(function(q){return q.id===p})[0];if(d)gold.push('M'+k.x+' '+end+(t.bus?'V'+by+'H'+d.x:'')+'V'+endOf(p))});
   });
  });
+ SOFT.forEach(function(r){if(mode==='mine'||!visible(r.a)||!visible(r.b)||rowOf(r.a)!==rowOf(r.b))return;var l=px0(r.a)<px0(r.b)?r.a:r.b,o=l===r.a?r.b:r.a,x1=rightOf(l),x2=leftOf(o),y=rowY[rowOf(l)]+(isMap?D.mid:11);if(x2<=x1)return;
+  out.push('<path class="soft" d="M'+x1+' '+y+'H'+x2+'"/>'+(isMap?'':'<text class="softt" x="'+(x2-8)+'" y="'+(y+16)+'" text-anchor="end">radiniece</text>'))});
  var all=gold.join('');
  return out.join('')+(all?'<path class="gcase" d="'+all+'"/><path class="gline" d="'+all+'"/>':'')+dots.join('');
 }
@@ -558,7 +563,7 @@ function openCard(p){
  var id=p.id&&P.has(p.id)?p.id:null,a=id&&Object.prototype.hasOwnProperty.call(ARCHIVE.people,id)?ARCHIVE.people[id]:null;
  title.textContent=p.n||'Vārds nav norādīts';avatar($('person-ava'),id);$('person-ava').hidden=!id;
  $('person-years').textContent=p.dt?born(p):p.y?(p.y[0]==='*'?'Dzimšanas gads: '+p.y.slice(1):p.y):'';
- var tie=id&&me&&me!==id?RAD.find(me,id):null;$('person-kin').textContent=tie&&tie.b?'Tev: '+tie.b[0]:'';
+ var tie=id&&me&&me!==id?RAD.find(me,id):null;$('person-kin').textContent=tie&&tie.b?'Tev: '+tie.b[0]:softTie(me,id)?'Tev: '+softTie(me,id):'';
  var notes=$('person-notes'),photos=$('person-photos'),rel=$('person-relations'),bk=$('person-books');notes.replaceChildren();bk.replaceChildren();if(a&&a.books&&a.books.length)bk.append(booksEl(a.books));photos.replaceChildren();rel.replaceChildren();
  (a&&a.notes||[]).forEach(function(t){if(typeof t==='string'&&t.trim())notes.append(noteEl(t))});
  var kaps=$('person-kaps'),kv=graveEl(id);kaps.replaceChildren();if(kv)kaps.append(kv);
@@ -571,7 +576,7 @@ function openCard(p){
  photos.hidden=!photos.children.length;
  $('person-archive-status').textContent=!id?'Šo ierakstu nevarēja droši sasaistīt ar pilno koku.':notes.children.length||photos.children.length||bk.children.length||kv?'':'Bilžu un pierakstu šajā kartītē vēl nav.';
  var bros=new Map([[id,new Set()]]);(parents.get(id)||[]).forEach(function(p){(children.get(p)||[]).forEach(function(k){if(k!==id)bros.get(id).add(k)})});
- [['Vecāki',parents],['Brāļi un māsas',bros],['Partneri',partners],['Bērni',children]].forEach(function(k){
+ [['Vecāki',parents],['Brāļi un māsas',bros],['Partneri',partners],['Bērni',children],['Radinieki',soft]].forEach(function(k){
   var ids=Array.from(k[1].get(id)||[]);if(!ids.length)return;var box=el('div');box.className='pc-links';box.append(el('h3',ids.length===1&&k[0]==='Bērni'?'Bērns':ids.length===1&&k[0]==='Partneri'?'Partneris':k[0]));
   ids.forEach(function(x){var b=el('button',nameOf(x));b.type='button';b.onclick=function(){openCard(P.get(x).p);card.scrollTop=0;title.focus()};box.append(b)});rel.append(box)});
  $('person-show-ancestors').hidden=!(id&&(parents.has(id)||children.has(id)));$('person-in-tree').hidden=!id;
@@ -608,6 +613,7 @@ var MEN=['janvāris','februāris','marts','aprīlis','maijs','jūnijs','jūlijs'
 function ids(map){return function(id){return Array.from(map.get(id)||[])}}
 function sexOf(id){return P.get(id).p.x||''}
 var RAD=window.RADNIECIBA({parents:ids(parents),children:ids(children),partners:ids(partners),sex:sexOf});
+function softTie(a,b){if(!a||!b||a===b)return'';var on=function(x,y){return x===y||!!RAD.find(x,y)},r=SOFT.filter(function(r){return on(a,r.a)&&on(b,r.b)||on(a,r.b)&&on(b,r.a)})[0];return r?r.t:''}
 function born(p){var d=p.dt.split('-');return(p.x==='F'?'Dzimusi ':'Dzimis ')+d[0]+'. gada '+(+d[2])+'. '+MENI[d[1]-1]}
 function openLog(d){closePanel();if(!d.open)d.showModal();d.scrollTop=0;d.querySelector('h2').focus()}
 ['radi','dienas','kapi','labot'].forEach(function(i){var d=$(i);outside(d);d.querySelector('[data-x]').onclick=function(){d.close()}});
@@ -624,7 +630,7 @@ var ra=picker($('ra'),'Pirmais cilvēks',kinship),rb=picker($('rb'),'Otrais cilv
 function kinship(){
  var out=$('rz'),a=ra.get(),b=rb.get();out.replaceChildren();if(!a||!b)return;
  if(a===b){out.append(el('p','Izvēlies divus dažādus cilvēkus.'));return}
- var r=RAD.find(a,b);if(!r){out.append(el('p','Saikne starp šiem cilvēkiem kokā vēl nav atrasta.'));return}
+ var r=RAD.find(a,b);if(!r&&softTie(a,b)){out.append(el('p',split(P.get(a).p).name+' un '+split(P.get(b).p).name+' ir '+softTie(a,b)+'. Precīza radniecība vēl nav zināma.'));return}if(!r){out.append(el('p','Saikne starp šiem cilvēkiem kokā vēl nav atrasta.'));return}
  if(r.b){
   function say(id,t){var p=el('p');p.className='rad';p.append(el('b',split(P.get(id).p).name),' ir ',el('em',t[2]?t[0]+' ('+t[2]+')':t[0]));return p}
   out.append(say(b,r.b),say(a,r.a));

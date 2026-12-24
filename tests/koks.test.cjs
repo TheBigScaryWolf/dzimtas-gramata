@@ -111,6 +111,9 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       await page.click('#tb2'); const whole = await page.evaluate(inspect); clean(whole); assert.equal(whole.cards, people.length); assert.ok(whole.relations > 500);
       assert.deepEqual(new Set(await page.$$eval('#psvg .card.line', n => n.map(x => x.dataset.id))), new Set([...up, home.id])); assert.equal(await page.locator('.gline').count(), 1);
       const inside = await page.evaluate(() => { const r = document.querySelector('.card.home').getBoundingClientRect(); return r.left > 0 && r.right < innerWidth && r.top > 0 && r.bottom < innerHeight; }); assert.ok(inside);
+      // Radi ar vēl nezināmu radniecību: raustīta saite, nekur netiek saukti par senčiem vai pēcnācējiem.
+      const soft = (U.rad || []).filter(r => people.some(p => p.id === r.a) && people.some(p => p.id === r.b)); assert.equal(await page.locator('#psvg .soft').count(), soft.length, 'raustītās saites');
+      for (const r of soft) { const txt = await page.evaluate(r => { document.querySelector('.card[data-id="' + r.b + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); const t = document.getElementById('person-kin').textContent; document.getElementById('person-card').close(); return t; }, r); assert.ok(txt.endsWith(r.t), 'radniecības paraksts'); }
       await page.click('#pfit'); assert.equal(await page.locator('#psvg .card').count(), people.length);
       const fits = await page.evaluate(() => { const r = document.getElementById('psvg').getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }); assert.ok(fits, 'kopskats neietilpst');
       for (let i = 0; i < 7; i++) await page.click('#pin'); assert.ok(!(await page.evaluate(() => document.getElementById('psvg').classList.contains('far'))), 'tuvinot jāatgriežas kartītēm'); assert.equal((await page.evaluate(inspect)).overlap, 0);
