@@ -51,7 +51,7 @@ var KEY='dzg-pw',cached=null;
 function say(t,e){msg.textContent=t;msg.className='msg'+(e?' err':'')}
 function prog(p){bar.style.display='block';fill.style.width=(p*100).toFixed(0)+'%'}
 function get(){return new Promise(function(res,rej){var x=new XMLHttpRequest();
- x.open('GET','kniga.enc?v=be9b3cb3d6ba');x.responseType='arraybuffer';
+ x.open('GET','kniga.enc?v=59dee1e2c22e');x.responseType='arraybuffer';
  x.onprogress=function(e){if(e.lengthComputable)prog(e.loaded/e.total*.75)};
  x.onload=function(){x.status<400?res(x.response):rej(new Error('net'))};
  x.onerror=function(){rej(new Error('net'))};x.send()})}
