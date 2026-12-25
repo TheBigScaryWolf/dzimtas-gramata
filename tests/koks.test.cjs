@@ -183,6 +183,21 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       await page.click('#viewpoint-open'); await page.fill('#vards', loner.n); await page.locator('#vardi button').first().click(); assert.equal(await page.evaluate(() => KOKS.state().mode), 'all'); assert.match(await page.innerText('#kas'), /vēl nav/);
 
       // Zīmētais koks un attēls.
+      // Senču loks: katrs zināmais sencis savā vietā, tukšās vietas tikai līdz piektajai paaudzei, vārdi neiziet no savas vietas.
+      const saknes = [home.id, ...await page.evaluate(() => { const c = KOKS.families.flatMap(f => f.kids); return [c[7], c[90], c[c.length - 3]]; })];
+      await page.click('#tb3'); assert.equal(await page.evaluate(() => KOKS.state().mode), 'loks'); assert.ok(await page.isVisible('#lkp')); assert.ok(!await page.isVisible('#find'));
+      for (const id of saknes) {
+        const r = await page.evaluate(id => {
+          KOKS.loks.open(id); const par = {}, name = {}; UNITS.g.forEach(g => [g.c, ...g.u.map(u => u.sp)].filter(Boolean).forEach(p => name[p.id] = p.n)); KOKS.families.forEach(f => f.kids.forEach(k => { par[k] = [...new Set([...(par[k] || []), ...f.parents])]; }));
+          const lv = []; (function go(x, g) { if (g) lv[g] = (lv[g] || 0) + 1; if (g < 14) (par[x] || []).filter(p => !/nav (zinām|norādīt)/.test(name[p])).slice(0, 2).forEach(p => go(p, g + 1)); })(id, 0);
+          const got = [], sl = KOKS.loks.slots(); sl.forEach(n => { if (n.id && n.g) got[n.g] = (got[n.g] || 0) + 1; }); let ara = 0, texts = 0;
+          document.querySelectorAll('#lsvg .sl[data-g]').forEach(g => { const p = g.querySelector('path'), t = g.querySelector('text'); if (!p || !t) return; texts++; const b = t.getBBox(), m = p.getScreenCTM().inverse().multiply(t.getScreenCTM()); [[b.x, b.y + b.height * .16], [b.x + b.width, b.y + b.height * .16], [b.x, b.y + b.height * .86], [b.x + b.width, b.y + b.height * .86]].forEach(c => { if (!p.isPointInFill(new DOMPoint(c[0], c[1]).matrixTransform(m))) ara++; }); });
+          return { lv: lv.join(), got: got.join(), ara, texts, dzili: sl.filter(n => !n.id && n.g > 5).length, tuksi: document.querySelectorAll('#lsvg .tuks').length, vards: document.querySelector('#lkn input').value };
+        }, id);
+        assert.equal(r.got, r.lv, 'loka paaudzes'); assert.equal(r.ara, 0, 'vārds ārpus vietas ' + JSON.stringify(r)); assert.equal(r.dzili, 0); assert.ok(r.vards);
+      }
+      await page.fill('#lkn input', people.find(p => p.id === saknes[1]).n); assert.ok(await page.locator('#lkn li button').count()); await page.locator('#lkn li button').first().click(); assert.ok(await page.evaluate(() => KOKS.loks.who()));
+      if (await page.locator('#lsvg .tuks').count()) { await page.locator('#lsvg .tuks').first().evaluate(n => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))); assert.ok(await page.isVisible('#labot')); await page.keyboard.press('Escape'); }
       if (width > 760) await page.click('#tb1'); else { await page.click('#more'); await page.click('#tb1t'); }
       assert.ok(await page.isVisible('#koks')); assert.ok(!(await page.isVisible('#person-card')));
       const drawn = await page.evaluate(() => { const l = [...document.querySelectorAll('#koks .lapa')]; return { n: l.length, ids: new Set(l.map(e => e.dataset.id)).size, names: l.map(e => [e.dataset.id, [...e.querySelectorAll('text')].map(x => x.textContent).join(' ')]) }; });
