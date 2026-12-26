@@ -299,3 +299,4 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 #lkb input::-webkit-search-cancel-button{display:none}
 @media(max-width:1000px) and (min-width:761px){#je{flex-wrap:nowrap;padding-left:0}#je button{padding:0 9px}}
 @media(max-width:1239px) and (min-width:761px){#jwrap{top:104px}}
+.ier figcaption a{color:#87561f;font-size:15px}

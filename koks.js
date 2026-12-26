@@ -564,7 +564,7 @@ function booksEl(list){
  return box;
 }
 /* Oriģinālais ieraksts: attēls rāmī, blakus tas pats teksts salasāmi. */
-function docEl(fig,d){var c=el('figcaption');fig.className='ier';c.append(el('strong',d.t));if(d.x)c.append(el('p',d.x));if(d.a){var s=el('p',d.a);s.className='avots';c.append(s)}fig.append(c)}
+function docEl(fig,d){var c=el('figcaption');fig.className='ier';c.append(el('strong',d.t));if(d.x)c.append(el('p',d.x));if(d.a){var s=el('p',d.a);s.className='avots';c.append(s)}if(/^https:\/\/periodika\.lv\//.test(d.u||'')){var l=el('a','Lasīt visu rakstu');l.href=d.u;l.target='_blank';l.rel='noopener noreferrer';var lp=el('p');lp.append(l);c.append(lp)}fig.append(c)}
 function openCard(p){
  var id=p.id&&P.has(p.id)?p.id:null,a=id&&Object.prototype.hasOwnProperty.call(ARCHIVE.people,id)?ARCHIVE.people[id]:null;
  title.textContent=p.n||'Vārds nav norādīts';avatar($('person-ava'),id);$('person-ava').hidden=!id;
