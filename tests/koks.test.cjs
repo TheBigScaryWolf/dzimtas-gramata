@@ -189,12 +189,12 @@ const clean = r => { for (const k of ['overlap', 'order', 'lone', 'broken', 'mer
       for (const id of saknes) {
         const r = await page.evaluate(id => {
           KOKS.loks.open(id); const par = {}, name = {}; UNITS.g.forEach(g => [g.c, ...g.u.map(u => u.sp)].filter(Boolean).forEach(p => name[p.id] = p.n)); KOKS.families.forEach(f => f.kids.forEach(k => { par[k] = [...new Set([...(par[k] || []), ...f.parents])]; }));
-          const lv = []; (function go(x, g) { if (g) lv[g] = (lv[g] || 0) + 1; if (g < 14) (par[x] || []).filter(p => !/nav (zinām|norādīt)/.test(name[p])).slice(0, 2).forEach(p => go(p, g + 1)); })(id, 0);
-          const got = [], sl = KOKS.loks.slots(); sl.forEach(n => { if (n.id && n.g) got[n.g] = (got[n.g] || 0) + 1; }); let ara = 0, texts = 0;
+          const lv = []; (function go(x, g) { if (g) (lv[g] = lv[g] || new Set()).add(x); if (g < 14) (par[x] || []).filter(p => !/nav (zinām|norādīt)/.test(name[p])).slice(0, 2).forEach(p => go(p, g + 1)); })(id, 0);
+          const got = [], sl = KOKS.loks.slots(); sl.forEach(n => { if (n.id && n.g) (got[n.g] = got[n.g] || new Set()).add(n.id); }); const visi = sl.filter(n => n.id && n.g).map(n => n.id), divreiz = visi.length - new Set(visi).size; let ara = 0, texts = 0;
           document.querySelectorAll('#lsvg .sl[data-g]').forEach(g => { const p = g.querySelector('path'), t = g.querySelector('text'); if (!p || !t) return; texts++; const b = t.getBBox(), m = p.getScreenCTM().inverse().multiply(t.getScreenCTM()); [[b.x, b.y + b.height * .16], [b.x + b.width, b.y + b.height * .16], [b.x, b.y + b.height * .86], [b.x + b.width, b.y + b.height * .86]].forEach(c => { if (!p.isPointInFill(new DOMPoint(c[0], c[1]).matrixTransform(m))) ara++; }); });
-          return { lv: lv.join(), got: got.join(), ara, texts, dzili: sl.filter(n => !n.id && n.g > 5).length, tuksi: document.querySelectorAll('#lsvg .tuks').length, vards: document.querySelector('#lkn input').value };
+          return { divreiz, lv: Array.from(lv, z => z ? z.size : 0).join(), got: Array.from(got, z => z ? z.size : 0).join(), ara, texts, dzili: sl.filter(n => !n.id && n.g > 5).length, tuksi: document.querySelectorAll('#lsvg .tuks').length, vards: document.querySelector('#lkn input').value };
         }, id);
-        assert.equal(r.got, r.lv, 'loka paaudzes'); assert.equal(r.ara, 0, 'vārds ārpus vietas ' + JSON.stringify(r)); assert.equal(r.dzili, 0); assert.ok(r.vards);
+        assert.equal(r.got, r.lv, 'loka paaudzes'); assert.equal(r.ara, 0, 'vārds ārpus vietas ' + JSON.stringify(r)); assert.equal(r.dzili, 0); if (id === home.id) assert.equal(r.divreiz, 0, 'sencis lokā divreiz'); assert.ok(r.vards);
       }
       await page.fill('#lkn input', people.find(p => p.id === saknes[1]).n); assert.ok(await page.locator('#lkn li button').count()); await page.locator('#lkn li button').first().click(); assert.ok(await page.evaluate(() => KOKS.loks.who()));
       // Pēcnācēju loks tajā pašā lapā: katrs bērns un mazbērns, vārdi un sejas savās vietās.

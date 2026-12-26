@@ -272,7 +272,7 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 .ier figcaption .avots{font-size:13.5px;color:var(--mut)}
 /* loka skati */
 .seja{fill:none;stroke:#fffaf0;stroke-width:2;pointer-events:none}.sl image{pointer-events:none}
-.sl.bal{opacity:.42}.sl.kop path{stroke:#a87416;stroke-width:1.8}
+.sl.zelts path{stroke:#b3801c;stroke-width:2.6}.sl.bal{opacity:.42}.sl.kop path{stroke:#a87416;stroke-width:1.8}
 #lkm{display:flex;margin-top:9px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#f3ead8}#lkm button{flex:1 1 auto;min-height:38px;padding:0 8px;border:0;border-radius:9px;background:none;font-size:14.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}#lkm .on{background:#fffaf0;color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(80,62,34,.2)}
 #lkc{min-height:34px;padding:0;border:0;background:none;color:var(--acc);font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #lko:not([hidden]){display:flex;gap:6px;align-items:flex-end;margin-top:9px}#lko .izv{flex:1;min-width:0}#lko .izv label{font-size:14.5px!important;margin-bottom:4px!important}#lkx{flex:0 0 44px;height:44px;border:1px solid var(--edge);border-radius:11px;background:#fffaf0;font-size:22px;line-height:1;cursor:pointer}
