@@ -266,6 +266,8 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 .ier button{display:block;width:100%;padding:7px;border:1px solid #b59a63;background:#fffdf6;box-shadow:inset 0 0 0 3px #f3e8cf,0 3px 12px rgba(80,62,34,.16);cursor:zoom-in}
 .ier img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;background:#f6efe0}
 .ier figcaption strong{display:block;font-size:16px;line-height:1.3}.ier figcaption p{margin:7px 0 0;font-size:15.5px;line-height:1.5}
+
+.ier.plats{grid-template-columns:1fr;gap:9px}
 @media(max-width:560px){.ier{grid-template-columns:1fr;gap:9px}}
 .ier figcaption .avots{font-size:13.5px;color:var(--mut)}
 /* loka skati */

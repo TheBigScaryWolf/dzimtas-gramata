@@ -578,7 +578,7 @@ function openCard(p){
   if(!f||!(/^[a-f0-9]{24}$/.test(f.b||'')||/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.src||'')))return;
   var fig=el('figure'),b=el('button'),im=el('img');b.type='button';b.setAttribute('aria-label','Atvērt lielāku: '+(f.caption||title.textContent));im.alt=f.caption||title.textContent;if(f.w&&f.h)im.style.aspectRatio=f.w+'/'+f.h;var kur=f.d?raksti:fotos;kur.push(f);lazy(im,f);
   b.onclick=function(){openFoto(kur,kur.indexOf(f))};
-  b.append(im);fig.append(b);if(f.d){docEl(fig,f.d);dc.append(fig);return}if(f.caption)fig.append(el('figcaption',f.caption));photos.append(fig)});
+  b.append(im);fig.append(b);if(f.d){docEl(fig,f.d);if(f.w>f.h*1.9)fig.className='ier plats';dc.append(fig);return}if(f.caption)fig.append(el('figcaption',f.caption));photos.append(fig)});
  if(dc.children.length)dc.prepend(el('h3',raksti.length>1?'Oriģinālie ieraksti':'Oriģinālais ieraksts'));
  photos.hidden=!photos.children.length;
  $('person-archive-status').textContent=!id?'Šo ierakstu nevarēja droši sasaistīt ar pilno koku.':notes.children.length||photos.children.length||dc.children.length||bk.children.length||kv?'':'Bilžu un pierakstu šajā kartītē vēl nav.';
