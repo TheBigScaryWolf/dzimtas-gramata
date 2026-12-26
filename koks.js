@@ -815,6 +815,8 @@ var LOKS=(function(){
  function fitText(p,g,W,H){
   var v=split(p),yr=(p.y||'').replace(/^\*/,'dz. '),f=BASE[Math.min(g,BASE.length-1)],born=v.maiden.slice(1,-1),plain=size([v.name],'',W,H,f),r;if(!plain)return null;
   if(born&&g<=4&&(r=size([v.name,born],yr,W,H,f))&&r.f>=.84*plain.f)return r;
+  /* Tālākajos lokos sievai svarīgāks par gadiem ir dzimtais uzvārds: citādi visi vienā zarā izskatās pēc vienas dzimtas. */
+  if(born&&view==='senci'){var low=g<=4?.7:.55;if((r=size([v.name,born],yr,W,H,f))&&r.f>=.84*plain.f)return r;if((r=size([v.name,born],'',W,H,f))&&r.f>=low*plain.f)return r;if((r=size([v.name+' '+born],'',W,H,f))&&r.f>=low*plain.f)return r}
   return yr&&(r=size([v.name],yr,W,H,f))&&r.f>=.84*plain.f?r:plain;
  }
  function tone(n){if(view==='pecnaceji'){if(n.i<0)return'#efe3c9';var h=HUES[n.i%HUES.length],e=Math.min(.4,Math.max(0,n.g-1)*.07);return'rgb('+h.map(function(q){return Math.round(q+(251-q)*e)}).join(',')+')'}
@@ -875,6 +877,10 @@ var LOKS=(function(){
   if(time)return;
   $('lkk').textContent=seen.size?'Zinām '+plural(seen.size,'senci','senčus')+' '+plural(lv.length-1,'paaudzē','paaudzēs')+'.':'Šī cilvēka vecāki kokā vēl nav ierakstīti.';
   for(var g=1;g<=EVEN&&g<=Math.max(2,lv.length);g++){var n=lv[g]?lv[g].size:0,m=Math.pow(2,g);row(box,BACK[g]||g+' paaudzes atpakaļ',n+' no '+m,n===m)}
+  /* Sencis, pie kura satiekas divas līnijas, lokā ir divreiz. Nosaucam tikai tuvākos. */
+  var cnt={},dup=[];(function go(n){if(n.id&&n.g){(cnt[n.id]=cnt[n.id]||[]).push(n)}n.k.forEach(function(k){k.kid=n.id;go(k)})})(root);
+  Object.keys(cnt).forEach(function(id){var z=cnt[id];if(z.length>1&&!(z.every(function(q){return q.kid&&cnt[q.kid]&&cnt[q.kid].length>1})&&new Set(z.map(function(q){return q.kid})).size===1))dup.push(id)});
+  if(dup.length)$('lkk').append(el('span',' '+dup.map(function(id){return split(P.get(id).p).name}).join(' un ')+(dup.length>1?' lokā ir divreiz, jo no viņiem':' lokā ir divreiz, jo no šī senča')+' nāk divas senču līnijas.'));
   four.forEach(function(n){var old=null;(function go(q){var h=q.id&&/\d{4}/.exec(P.get(q.id).p.y||'');if(h&&(!old||+h[0]<old))old=+h[0];q.k.forEach(go)})(n);key(tone(n),split(P.get(n.id).p).name+(old?' · līdz '+old+'. gadam':''))});
  }
  function lim(v){return Math.max(F*.8,Math.min(9,v))}
