@@ -296,3 +296,4 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 @media(max-width:760px){#jb .jhm{top:0}#lkp:not([hidden]){display:flex;flex-wrap:wrap;column-gap:16px}#lkp>*{flex:1 0 100%}#lkp>#lkc{flex:0 1 auto;order:8;min-height:34px}#lkp>#lkd{flex:1 0 auto;order:9;text-align:right}#lkp>#lkd summary{justify-content:flex-end;min-height:34px}#lkp>#lkd[open]{flex:1 0 100%;text-align:left}#lkp>#lkt{order:7}}
 #lkb input::-webkit-search-cancel-button{display:none}
 @media(max-width:1000px) and (min-width:761px){#je{flex-wrap:nowrap;padding-left:0}#je button{padding:0 9px}}
+@media(max-width:1239px) and (min-width:761px){#jwrap{top:104px}}
