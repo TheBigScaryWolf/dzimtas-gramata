@@ -300,3 +300,5 @@ body.sak #bar,body.sak #kas,body.sak #ptools,body.sak .ctl,body.sak #gut{visibil
 @media(max-width:1000px) and (min-width:761px){#je{flex-wrap:nowrap;padding-left:0}#je button{padding:0 9px}}
 @media(max-width:1239px) and (min-width:761px){#jwrap{top:104px}}
 .ier figcaption a{color:#87561f;font-size:15px}
+
+#person-notes .saite{margin:0}#person-notes .saite a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);text-decoration:underline;text-underline-offset:3px}

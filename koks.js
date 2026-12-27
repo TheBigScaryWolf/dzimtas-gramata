@@ -551,8 +551,8 @@ function el(tag,text){var n=document.createElement(tag);if(text)n.textContent=te
 /* Pirmā rinda ir virsraksts, pēdējā «Avoti:» — atsauce. */
 function noteEl(t){
  var box=el('section'),l=t.trim().split('\n'),last=l.length>1&&/^Avot[si]:/.test(l[l.length-1])?l.pop():'';
- if(l.length>1&&l[0].length<70&&!/[.!?]$/.test(l[0]))box.append(el('h3',l.shift()));
- l.forEach(function(x){if(x.trim())box.append(el('p',x))});if(last){var s=el('p',last);s.className='avots';box.append(s)}return box;
+ if(l.length>1&&l[0].length<70&&l[0][0]!=='↗'&&!/[.!?]$/.test(l[0]))box.append(el('h3',l.shift()));
+ l.forEach(function(x){var m=/^↗(.+)\|(https:\/\/\S+)$/.exec(x);if(m){var q=el('p');q.className='saite';q.append(away(m[2],m[1],m[1]));box.append(q)}else if(x.trim())box.append(el('p',x))});if(last){var s=el('p',last);s.className='avots';box.append(s)}return box;
 }
 /* Radinieka grāmatas un raksti: īsas atsauces zem biogrāfijas. */
 function booksEl(list){
