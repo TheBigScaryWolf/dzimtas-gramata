@@ -806,11 +806,11 @@ var LOKS=(function(){
   var n={id:id,g:g,i:i,k:[]};if(g>13||seen.has(id))return n;var next=new Set(seen);next.add(id);
   pair(id).forEach(function(p,j){if(p)n.k.push(grow(p,g+1,i*2+j,next));else if(g<EVEN)n.k.push({id:null,of:id,mom:j,g:g+1,i:i*2+j,k:[]})});return n;
  }
- /* Ja abi laulātie ir brālēns un māsīca, viņu vecākus, kas ir brāļi vai māsas, noliek blakus un kopīgos vecvecākus zīmē vienreiz, pāri abiem. */
+ /* Ja abi laulātie ir brālēns un māsīca, kopīgie vecvecāki pilnā apjomā ir pie viena bērna, bet pie otra ir raustīta atkārtojuma vieta. */
  function join(root){
   var got=[];(function go(n){n.k.forEach(go);if(n.k.length<2||!n.k[0].id||!n.k[1].id)return;var f=n.k[0],m=n.k[1];
    f.k.some(function(p){return m.k.some(function(q){var a=p.k.map(function(c){return c.id}).join(),b=q.k.map(function(c){return c.id}).join();if(!p.id||!q.id||p.id===q.id||a!==b||!p.k.some(function(c){return c.id}))return false;
-    f.k=f.k.filter(function(c){return c!==p}).concat(p);m.k=[q].concat(m.k.filter(function(c){return c!==q}));n.join={p:p,q:q,k:p.k};p.half=q.half=p.k.reduce(function(z,k){return z+tips(k)},0)/2;p.k=[];q.k=[];(function gold(c){c.forEach(function(k){k.gold=true})})(n.join.k);got.push(n);return true})})})(root);
+    n.join={k:p.k};q.k=p.k.map(function(c){return c.id?{id:null,same:c.id,g:c.g,i:q.i*2+c.i%2,k:[]}:c});p.k.forEach(function(k){if(k.id)k.gold=true});got.push(n);return true})})})(root);
   return got;
  }
  /* Uz otru pusi: bērni, mazbērni un tālāk, vecākie pa kreisi. */
@@ -821,11 +821,10 @@ var LOKS=(function(){
  function branch(root){var n=root,chain=[root];while(n.k.length===1){n=n.k[0];chain.push(n)}chain.forEach(function(q){q.i=-1});n.k.forEach(function(q,j){(function go(r){r.i=j;r.k.forEach(go)})(q)});return n.k}
  /* Kam pēcnācēju nav, tam tuvāk vidum vajag platāku vietu, lai vārds būtu salasāms. */
  var depth=1;
- function tips(n){return n.half||n.k.reduce(function(a,k){return a+tips(k)},0)||(view==='pecnaceji'&&n.g?Math.max(1,Math.min(3.6,inner(depth)/inner(n.g))):1)}
+ function tips(n){return n.k.reduce(function(a,k){return a+tips(k)},0)||(view==='pecnaceji'&&n.g?Math.max(1,Math.min(3.6,inner(depth)/inner(n.g))):1)}
  function spread(n,a,b){
   n.a=a;n.b=b;all.push(n);var sum=n.k.reduce(function(q,k){return q+tips(k)},0),at=a;
   n.k.forEach(function(k,j){var part=view==='senci'&&k.g<=EVEN?(b-a)/2:(b-a)*tips(k)/sum;spread(k,at,at+part);at+=part});
-  if(n.join){var c=n.join,all2=c.k.reduce(function(z,k){return z+tips(k)},0),from2=c.p.a,w2=c.q.b-c.p.a;c.k.forEach(function(k){var part=w2*tips(k)/all2;spread(k,from2,from2+part);from2+=part})}
  }
  function ring(g){var r=tall?RINGP:RING;return r[Math.min(g,r.length-1)]}
  function inner(g){var r=0;for(var i=0;i<g;i++)r+=ring(i);return r}
@@ -847,6 +846,9 @@ var LOKS=(function(){
  function slot(n){
   var r1=inner(n.g),r2=r1+ring(n.g),mid=(n.a+n.b)/2,span=n.b-n.a,flat=!tall&&n.g<=3&&(n.b-n.a)*(r1+r2)/2>.8*(r2-r1),turn=flat?mid*180/Math.PI+90:mid*180/Math.PI+(Math.cos(mid)<-1e-9?180:0),
    half=Math.sin(Math.min(span,Math.PI/2)/2),W=flat?2*(r1+12)*half-8:r2-r1-12,H=flat?r2-r1-12:2*(r1+(n.g===1?26:5))*half-(n.g>5?.8:5),at='translate('+pt((r1+r2)/2,mid)+') rotate('+turn.toFixed(2)+')',path='<path d="'+arc(r1,r2,n.a,n.b)+'"';
+  if(n.same){var sp=split(P.get(n.same).p),girl=sexOf(n.same)==='F',again=girl?'tā pati':'tas pats',z=null,b0=BASE[Math.min(n.g,BASE.length-1)];z=size([sp.name],again,W,H,b0)||size([sp.name],'',W,H,b0);n.f=z?z.f:0;var o2='',tt=nameOf(n.same)+' ('+again+' cilvēks, kas blakus zelta rāmī)';
+   if(z){var h2=z.l.length*z.f*1.16+(z.y?z.f*1.02:0),y2=z.f*.93-h2/2;z.l.forEach(function(q,j){o2+='<tspan x="0" y="'+(y2+j*z.f*1.16).toFixed(2)+'">'+esc(q)+'</tspan>'});if(z.y)o2+='<tspan class="g" x="0" y="'+(y2+z.l.length*z.f*1.16).toFixed(2)+'" font-size="'+(z.f*.86).toFixed(2)+'">'+again+'</tspan>'}
+   return'<g class="sl pats'+(both.size?both.has(n.same)?' kop':' bal':'')+'" role="button" tabindex="0" data-id="'+esc(n.same)+'" data-g="'+n.g+'" data-f="'+n.f.toFixed(2)+'" aria-label="'+esc(tt)+'"><title>'+esc(tt)+'</title>'+path+'/><text transform="'+at+'" text-anchor="middle" font-size="'+n.f.toFixed(2)+'">'+o2+'</text></g>'}
   if(!n.id){var say=(n.mom?'Māte':'Tēvs')+' vēl nav '+(n.mom?'zināma':'zināms')+': '+nameOf(n.of);return'<g class="sl tuks" role="button" tabindex="0" data-of="'+esc(n.of)+'" aria-label="'+esc(say)+'"><title>'+esc(say)+'</title>'+path+'/><text transform="'+at+'" text-anchor="middle" dy=".35em" font-size="'+Math.min(20,H*.7).toFixed(1)+'">?</text></g>'}
   /* Seja stāv taisni: virs vārda, ja vietā ir augstums, citādi vārda priekšā, tuvāk vidum. */
   var p=P.get(n.id).p,v=split(p),full=v.name+(v.maiden?' '+v.maiden:'')+(p.y?', '+p.y.replace(/^\*/,'dz. '):''),face=FACES[n.id],d=0,side=false,q=null,out='',pic='',fx=0,fy=0,tx=0,ty=0,rad=turn*Math.PI/180;
@@ -900,9 +902,9 @@ var LOKS=(function(){
   if(time)return;
   $('lkk').textContent=seen.size?'Zinām '+plural(seen.size,'senci','senčus')+' '+plural(lv.length-1,'paaudzē','paaudzēs')+'.':'Šī cilvēka vecāki kokā vēl nav ierakstīti.';
   for(var g=1;g<=EVEN&&g<=Math.max(2,lv.length);g++){var n=lv[g]?lv[g].size:0,m=Math.pow(2,g);row(box,BACK[g]||g+' paaudzes atpakaļ',n+' no '+m,n===m)}
-  /* Radinieku laulības starp senčiem: kopīgie vecvecāki lokā ir vienreiz, zelta rāmī. */
+  /* Radinieku laulības starp senčiem: kopīgie vecvecāki lokā ir zelta rāmī un vēlreiz raustītā vietā. */
   var own=grow(who,0,0,new Set()),near2=join(own),nm=function(id){return split(P.get(id).p).name};
-  near2.forEach(function(n){$('lkk').append(el('span',' '+nm(n.k[0].id)+' un '+nm(n.k[1].id)+' bija brālēns un māsīca. Viņu kopīgie vecvecāki '+n.join.k.filter(function(k){return k.id}).map(function(k){return nm(k.id)}).join(' un ')+' ir zelta rāmī.'))});
+  near2.forEach(function(n){$('lkk').append(el('span',' '+nm(n.k[0].id)+' un '+nm(n.k[1].id)+' bija brālēns un māsīca, tāpēc viņu kopīgie vecvecāki '+n.join.k.filter(function(k){return k.id}).map(function(k){return nm(k.id)}).join(' un ')+' lokā ir divreiz.'))});
   four.forEach(function(n){var old=null;(function go(q){var h=q.id&&/\d{4}/.exec(P.get(q.id).p.y||'');if(h&&(!old||+h[0]<old))old=+h[0];q.k.forEach(go)})(n);key(tone(n),split(P.get(n.id).p).name+(old?' · līdz '+old+'. gadam':''))});
  }
  function lim(v){return Math.max(F*.8,Math.min(9,v))}
@@ -972,7 +974,7 @@ var LOKS=(function(){
  $('lkc').onclick=function(){$('lko').hidden=false;$('lkc').hidden=true;if(!slim())$('lkd').open=false;start();other.focus()};
  $('lkx').onclick=function(){twin=null;other.set(null,true);$('lko').hidden=true;redo()};
  addEventListener('resize',function(){if(mode==='loks'){if(tall!==slim())draw();room();start()}});
- return{open:function(id,v){who=id||who;if(v)view=v;name.set(who,true);$('lkd').open=!slim()&&innerHeight>=700;redo();if(!who)name.focus()},view:set,compare:function(id){$('lko').hidden=false;other.set(id)},common:function(){return Array.from(both)},year:at,who:function(){return who},slots:function(){return all.map(function(n){return{id:n.id,of:n.of||null,g:n.g,a:n.a,b:n.b,f:n.f||0}})},scale:function(){return s}};
+ return{open:function(id,v){who=id||who;if(v)view=v;name.set(who,true);$('lkd').open=!slim()&&innerHeight>=700;redo();if(!who)name.focus()},view:set,compare:function(id){$('lko').hidden=false;other.set(id)},common:function(){return Array.from(both)},year:at,who:function(){return who},slots:function(){return all.map(function(n){return{id:n.id,same:n.same||null,of:n.of||null,g:n.g,a:n.a,b:n.b,f:n.f||0}})},scale:function(){return s}};
 })();
 
 /* ---------- sākums ---------- */
