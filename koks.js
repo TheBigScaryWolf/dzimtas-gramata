@@ -591,8 +591,23 @@ function openCard(p){
  $('person-in-tree').onclick=function(){card.close();choose(id,'all')};
  $('person-radi').hidden=!id;$('person-radi').onclick=function(){card.close();openRadi(id)};
  $('person-labot').onclick=function(){card.close();openLabot(id)};
- if(!card.open)card.showModal();
+ contents();
+ if(!card.open)card.showModal();card.scrollTop=0;
 }
+/* Garai kartītei augšā ir saturs: stāstu virsraksti, bildes, dokumenti un radi vienā pieskārienā. */
+function goTo(n){if(!n.hasAttribute('tabindex'))n.tabIndex=-1;n.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});n.focus({preventScroll:true})}
+function contents(){
+ var nav=$('person-saturs'),heads=Array.from($('person-notes').querySelectorAll('h3')),pics=$('person-photos').children.length,docs=$('person-docs').querySelectorAll('figure').length;
+ nav.replaceChildren();nav.hidden=heads.length<3;if(nav.hidden)return;
+ var row=el('div'),list=el('ul'),t=el('button','Stāsti · '+heads.length);row.className='rinda';
+ function add(name,target){var b=el('button',name);b.type='button';b.onclick=function(){goTo(target)};row.append(b)}
+ t.type='button';t.className='st';t.setAttribute('aria-expanded','false');t.setAttribute('aria-controls','saturs-l');list.id='saturs-l';list.hidden=true;
+ t.onclick=function(){list.hidden=!list.hidden;t.setAttribute('aria-expanded',String(!list.hidden))};row.append(t);
+ heads.forEach(function(h){var li=el('li'),b=el('button',h.textContent);b.type='button';b.onclick=function(){goTo(h)};li.append(b);list.append(li)});
+ if(pics)add('Bildes · '+pics,$('person-photos'));if(docs)add('Dokumenti · '+docs,$('person-docs'));if($('person-relations').children.length)add('Tuvākie radi',$('person-relations'));
+ nav.append(row,list);
+}
+(function(){var up=$('pc-up').firstElementChild;card.addEventListener('scroll',function(){up.hidden=card.scrollTop<700},{passive:true});up.onclick=function(){goTo(title)}})();
 function outside(d){d.addEventListener('click',function(e){if(e.target!==d)return;var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})}
 outside(card);$('person-close').onclick=function(){card.close()};$('foto-x').onclick=function(){photo.close()};
 $('foto-in').onclick=function(){this.classList.toggle('big')};
