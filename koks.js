@@ -935,7 +935,7 @@ var LOKS=(function(){
  function JOSLA(root){
   var list=$('jl');list.replaceChildren();rows=[];$('jt').hidden=!root;if(!root)return;
   var got=new Map(),none=0;(function go(n){if(n.id&&!got.has(n.id))got.set(n.id,n);n.k.forEach(go)})(root);
-  got.forEach(function(n){var m=/^([*†]?)(\d{4})(?:–(\d{4}))?$/.exec(P.get(n.id).p.y||'');if(!m){none++;return}var b=m[1]==='†'?null:+m[2],d=m[1]==='†'?+m[2]:m[3]?+m[3]:null;rows.push({n:n,b:b,d:d,live:!d&&b>=1930})});
+  got.forEach(function(n){var m=/^([*†]?)(\d{4})(?:–(\d{4})\??)?$/.exec(P.get(n.id).p.y||'');if(!m){none++;return}var b=m[1]==='†'?null:+m[2],d=m[1]==='†'?+m[2]:m[3]?+m[3]:null;rows.push({n:n,b:b,d:d,live:!d&&b>=1930})});
   rows.sort(function(a,b){return(b.b||b.d-50)-(a.b||a.d-50)||a.n.g-b.n.g});
   from=Math.floor((Math.min.apply(null,rows.map(function(r){return r.b||r.d-30}).concat([NOW-60]))-4)/10)*10;if(year<from)year=1918;
   rows.forEach(function(r){
